@@ -42,6 +42,7 @@ class EventDatabase(context: Context, name: String = "events.db") :
         db.execSQL("CREATE INDEX sessions_event_id ON sessions(event_id)")
     }
 
+    // Upgrade older databases without removing events already saved on the device.
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         if (oldVersion < 2) {
             for (column in listOf("description", "contact_email", "contact_phone")) {
@@ -54,6 +55,7 @@ class EventDatabase(context: Context, name: String = "events.db") :
     // ContentValues and selection arguments safely handle user-entered text.
     fun save(event: Event): Boolean {
         val db = writableDatabase
+        // Keep the duplicate check and write together so another save cannot slip between them.
         db.beginTransaction()
         try {
             if (hasDuplicate(event)) return false
@@ -104,6 +106,8 @@ class EventDatabase(context: Context, name: String = "events.db") :
         writableDatabase.delete("events", "id = ?", arrayOf(id.toString())) == 1
 
 
+    // Empty filters match everything. instr finds partial text; lower ignores letter case.
+    // Question marks pass user input safely as values rather than SQL commands.
     fun searchEvents(query: String = "", date: LocalDate? = null, organiser: String = ""): List<Event> {
         val result = mutableListOf<Event>()
         readableDatabase.rawQuery("""SELECT * FROM events WHERE
@@ -119,6 +123,7 @@ class EventDatabase(context: Context, name: String = "events.db") :
         "SELECT count(*) FROM sessions WHERE event_id = ?", arrayOf(eventId.toString())
     ).use { it.moveToFirst(); it.getInt(0) }
 
+    // event_id keeps each search limited to the sessions of one selected event.
     fun getSessions(eventId: Long, query: String = ""): List<EventSession> {
         val result = mutableListOf<EventSession>()
         readableDatabase.rawQuery("""SELECT * FROM sessions WHERE event_id = ?

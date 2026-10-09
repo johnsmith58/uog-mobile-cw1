@@ -90,6 +90,7 @@ class AddEventActivity : AppCompatActivity() {
             }, selected.year, selected.monthValue - 1, selected.dayOfMonth).show()
         }
 
+        // Save flow: validate fields → check duplicates → show review → save after confirmation.
         findViewById<Button>(R.id.submitButton).setOnClickListener {
             val required = listOf(name to R.string.required_name, date to R.string.required_date,
                 location to R.string.required_location, organiser to R.string.required_organiser)
@@ -99,6 +100,7 @@ class AddEventActivity : AppCompatActivity() {
             val parsedDate = parseDate(date.text.toString().trim())
             if (date.error == null && parsedDate == null) date.error = getString(R.string.invalid_date)
 
+            // Optional fields are checked only when the user provides a value.
             val emailText = email.text.toString().trim()
             val phoneText = phone.text.toString().trim()
 
@@ -132,6 +134,7 @@ class AddEventActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
             fun optional(value: String) = value.ifEmpty { getString(R.string.not_provided) }
+            // Edit closes this dialog and keeps the form values. Confirm writes to SQLite.
             AlertDialog.Builder(this)
                 .setTitle(R.string.review_event)
                 .setMessage(getString(R.string.review_details, event.name, event.date.format(dateFormat),

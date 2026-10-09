@@ -5,234 +5,184 @@ import android.database.sqlite.SQLiteException
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.widget.doAfterTextChanged
 import java.time.format.DateTimeFormatter
+import java.util.Locale
 
-class EventDetailActivity : EventScreenActivity() {
+class EventDetailActivity : AppCompatActivity() {
     private lateinit var database: EventDatabase
-    private lateinit var title: TextView
-    private lateinit var eventType: TextView
-    private lateinit var eventStatus: TextView
-    private lateinit var eventDate: TextView
-    private lateinit var eventLocation: TextView
-    private lateinit var organiser: TextView
-    private lateinit var email: TextView
-    private lateinit var phone: TextView
-    private lateinit var details: TextView
-    private lateinit var count: TextView
-    private lateinit var sessions: LinearLayout
-    private var query = ""
     private var eventId = 0L
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        screen(R.string.event_details)
-
-        eventId = intent.getLongExtra("event_id", 0)
-
+        enableEdgeToEdge()
+        setContentView(R.layout.activity_event_detail)
         database = EventDatabase(this)
-
-        val badges = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-
-        content.addView(badges, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-
-        fun badge() = TextView(this).apply {
-            textSize = 12f
-            setTypeface(null, android.graphics.Typeface.BOLD)
-            setBackgroundResource(R.drawable.badge_background)
-            setPadding(dp(10), dp(5), dp(10), dp(5))
-            badges.addView(this, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(6) })
-        }
-
-        eventType = badge()
-        eventStatus = badge()
-        title = label("", true).apply { textSize = 24f }
-        eventDate = iconLabel("", R.drawable.ic_calendar)
-        eventLocation = iconLabel("", R.drawable.ic_location)
-
-        label(getString(R.string.about_event), true)
-
-        val about = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.input_background)
-            setPadding(dp(16), dp(4), dp(16), dp(16))
-        }
-
-        content.addView(about, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-        details = label("", parent = about).apply {
-            id = R.id.fullEventDetails; textSize = 15f; setLineSpacing(dp(5).toFloat(), 1f)
-        }
-        organiser = iconLabel("", R.drawable.ic_person, about)
-        email = iconLabel("", R.drawable.ic_email, about)
-        phone = iconLabel("", R.drawable.ic_phone, about)
-        val sessionHeader = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = android.view.Gravity.CENTER_VERTICAL
-        }
-        content.addView(sessionHeader, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(16) })
-
-        label(getString(R.string.sessions), true, sessionHeader).apply {
-            layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
-        }
-
-        button(R.string.add_session, sessionHeader) {
+        eventId = intent.getLongExtra("event_id", 0)
+        setupToolbar()
+        findViewById<Button>(R.id.addSessionButton).setOnClickListener {
             startActivity(Intent(this, AddSessionActivity::class.java).putExtra("event_id", eventId))
-        }.apply {
-            id = R.id.addSessionButton
-            textSize = 14f
-            layoutParams = LinearLayout.LayoutParams(-2, dp(48)).apply { marginStart = dp(8) }
-            cornerRadius = dp(10)
         }
-
-        count = label("")
-
-        input(R.string.search_sessions, R.id.sessionSearchInput, showLabel = false).apply {
-            setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_search, 0, 0, 0)
-            compoundDrawablePadding = dp(10)
-        }.doAfterTextChanged {
-            query = it.toString().trim(); loadSessions()
+        // Search only sessions belonging to the selected event.
+        findViewById<EditText>(R.id.sessionSearchInput).doAfterTextChanged {
+            loadSessions()
         }
-        sessions = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        content.addView(sessions)
     }
+
+    private fun setupToolbar() {
+        setSupportActionBar(findViewById(R.id.toolbar))
+        supportActionBar?.setTitle(R.string.event_details)
+        supportActionBar?.setDisplayHomeAsUpEnabled(true)
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
+            view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
+    }
+
     override fun onResume() {
         super.onResume()
+        // Refresh after returning from either the event form or the session form.
+        loadEvent()
+        if (!isFinishing) loadSessions()
+    }
+
+    private fun loadEvent() {
         try {
             val event = database.getById(eventId)
-            if (event == null) { finish(); return }
-            fun optional(value: String) = value.ifEmpty { getString(R.string.not_provided) }
-            title.text = event.name
-            EventBadges.bind(eventType, eventStatus, event)
-            eventDate.text = event.date.format(DateTimeFormatter.ofPattern("EEE, dd MMM uuuu"))
-            eventLocation.text = event.location
-            details.text = optional(event.description)
-            organiser.text = getString(R.string.organised_by_value, event.organiser)
-            email.text = getString(R.string.email_value, optional(event.contactEmail))
-            phone.text = getString(R.string.phone_value, optional(event.contactPhone))
-            loadSessions()
-        } catch (error: SQLiteException) { databaseError() }
+            if (event == null) {
+                finish()
+                return
+            }
+            findViewById<TextView>(R.id.detailEventName).text = event.name
+            EventBadges.bind(findViewById(R.id.detailEventType), findViewById(R.id.detailEventStatus), event)
+            findViewById<TextView>(R.id.detailEventDate).text =
+                event.date.format(DateTimeFormatter.ofPattern("EEE, dd MMM uuuu"))
+            findViewById<TextView>(R.id.detailEventLocation).text = event.location
+            findViewById<TextView>(R.id.fullEventDetails).text = optionalValue(event.description)
+            findViewById<TextView>(R.id.detailEventOrganiser).text = getString(R.string.organised_by_value, event.organiser)
+            findViewById<TextView>(R.id.detailEventEmail).text = getString(R.string.email_value, optionalValue(event.contactEmail))
+            findViewById<TextView>(R.id.detailEventPhone).text = getString(R.string.phone_value, optionalValue(event.contactPhone))
+        } catch (error: SQLiteException) {
+            showDatabaseError()
+        }
     }
+
+    private fun optionalValue(value: String): String {
+        return if (value.isBlank()) getString(R.string.not_provided) else value
+    }
+
     private fun loadSessions() {
-        if (!::sessions.isInitialized) return
         try {
-            val found = database.getSessions(eventId, query)
+            val query = findViewById<EditText>(R.id.sessionSearchInput).text.toString().trim()
+            val sessions = database.getSessions(eventId, query)
+            findViewById<TextView>(R.id.sessionCountText).text =
+                getString(R.string.session_result_count, sessions.size, database.sessionCount(eventId))
+            findViewById<TextView>(R.id.emptySessionsText).visibility =
+                if (sessions.isEmpty()) View.VISIBLE else View.GONE
 
-            count.text = getString(R.string.session_result_count, found.size, database.sessionCount(eventId))
-            sessions.removeAllViews()
-
-            if (found.isEmpty()) label(getString(R.string.empty_sessions), parent = sessions)
-
-            for (session in found) {
-                val card = LinearLayout(this).apply {
-                    orientation = LinearLayout.VERTICAL
-                    setBackgroundResource(R.drawable.input_background)
-                    setPadding(dp(16), dp(8), dp(16), dp(12))
-                }
-                sessions.addView(card, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(12) })
-                val summary = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-
-                card.addView(summary)
-                val timeBadge = TextView(this).apply {
-                    text = session.time
-                    textSize = 12f
-                    gravity = android.view.Gravity.CENTER
-                    setTextColor(android.graphics.Color.parseColor("#345BFF"))
-                    setTypeface(null, android.graphics.Typeface.BOLD)
-                    setBackgroundResource(R.drawable.date_background)
-                    setCompoundDrawablesRelativeWithIntrinsicBounds(0, R.drawable.ic_time, 0, 0)
-                    compoundDrawablePadding = dp(4)
-                    setPadding(dp(4), dp(8), dp(4), dp(8))
-                }
-                summary.addView(timeBadge, LinearLayout.LayoutParams(dp(56), -2).apply { topMargin = dp(8); marginEnd = dp(12) })
-
-                val info = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-                summary.addView(info, LinearLayout.LayoutParams(0, -2, 1f))
-                label(session.name, true, info).apply { textSize = 16f }
-                label(session.type.uppercase(java.util.Locale.getDefault()), parent = info).apply {
-                    textSize = 11f; setTextColor(android.graphics.Color.parseColor("#345BFF"))
-                    setTypeface(null, android.graphics.Typeface.BOLD)
-                }
-
-                val speakerRoom = listOf(session.speaker, session.room).filter { it.isNotBlank() }.joinToString(" · ")
-
-                if (speakerRoom.isNotEmpty()) label(speakerRoom, parent = info)
-
-                if (session.description.isNotEmpty()) label(session.description, parent = info)
-
-                card.contentDescription = getString(R.string.session_id_value, session.id)
-
-                card.addView(android.view.View(this).apply { setBackgroundColor(getColor(R.color.border)) },
-                    LinearLayout.LayoutParams(-1, dp(1)).apply { topMargin = dp(12) })
-
-                val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-                card.addView(actions)
-                button(R.string.edit, actions) {
-                    startActivity(Intent(this, AddSessionActivity::class.java)
-                        .putExtra("event_id", eventId).putExtra("session_id", session.id))
-                }.apply {
-                    sessionActionStyle(this, R.drawable.ic_edit, false)
-                }
-                button(R.string.delete, actions) {
-                    AlertDialog.Builder(this).setTitle(R.string.delete_session)
-                        .setMessage(getString(R.string.delete_question, session.name))
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .setPositiveButton(R.string.delete) { _, _ ->
-                            try {
-                                if (database.deleteSession(session.id, eventId)) loadSessions() else databaseError()
-                            } catch (error: SQLiteException) { databaseError() }
-                        }.show()
-                }.apply {
-                    sessionActionStyle(this, R.drawable.ic_delete, true)
-                }
+            // Clear old cards, then inflate one XML item for each matching session.
+            val sessionList = findViewById<LinearLayout>(R.id.sessionList)
+            sessionList.removeAllViews()
+            for (session in sessions) {
+                val card = layoutInflater.inflate(R.layout.item_session, sessionList, false)
+                bindSessionCard(card, session)
+                sessionList.addView(card)
             }
-        } catch (error: SQLiteException) { databaseError() }
+        } catch (error: SQLiteException) {
+            showDatabaseError()
+        }
     }
-    private fun iconLabel(text: String, icon: Int, parent: LinearLayout = content): TextView =
-        label(text, parent = parent).apply {
-            setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0)
-            compoundDrawablePadding = dp(10)
-        }
 
-    private fun sessionActionStyle(button: com.google.android.material.button.MaterialButton, icon: Int, delete: Boolean) {
-        val color = android.graphics.Color.parseColor(if (delete) "#C90040" else "#334155")
-        button.apply {
-            layoutParams = LinearLayout.LayoutParams(0, dp(48), 1f).apply {
-                topMargin = dp(10)
-                if (delete) marginStart = dp(8)
-            }
-            minWidth = 0
-            setPadding(dp(6), 0, dp(6), 0)
-            textSize = 14f
-            cornerRadius = dp(8)
-            setTextColor(color)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor(if (delete) "#FFF1F3" else "#F0F4F8"))
-            setIconResource(icon)
-            iconTint = android.content.res.ColorStateList.valueOf(color)
-            iconSize = dp(16)
-            iconPadding = dp(6)
-            iconGravity = com.google.android.material.button.MaterialButton.ICON_GRAVITY_TEXT_START
+    // Fill an XML card with database values and connect its two action buttons.
+    private fun bindSessionCard(card: View, session: EventSession) {
+        card.contentDescription = getString(R.string.session_id_value, session.id)
+        card.findViewById<TextView>(R.id.sessionTime).text = session.time
+        card.findViewById<TextView>(R.id.sessionName).text = session.name
+        card.findViewById<TextView>(R.id.sessionType).text = session.type.uppercase(Locale.getDefault())
+        val speakerRoom = listOf(session.speaker, session.room).filter { it.isNotBlank() }.joinToString(" · ")
+        card.findViewById<TextView>(R.id.sessionSpeakerRoom).apply {
+            text = speakerRoom
+            visibility = if (speakerRoom.isEmpty()) View.GONE else View.VISIBLE
         }
+        card.findViewById<TextView>(R.id.sessionDescription).apply {
+            text = session.description
+            visibility = if (session.description.isEmpty()) View.GONE else View.VISIBLE
+        }
+        card.findViewById<Button>(R.id.editSessionButton).setOnClickListener {
+            startActivity(Intent(this, AddSessionActivity::class.java)
+                .putExtra("event_id", eventId).putExtra("session_id", session.id))
+        }
+        card.findViewById<Button>(R.id.deleteSessionButton).setOnClickListener {
+            confirmDeleteSession(session)
+        }
+    }
+
+    private fun confirmDeleteSession(session: EventSession) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.delete_session)
+            .setMessage(getString(R.string.delete_question, session.name))
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                try {
+                    if (database.deleteSession(session.id, eventId)) loadSessions() else showDatabaseError()
+                } catch (error: SQLiteException) {
+                    showDatabaseError()
+                }
+            }.show()
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(0, 1, 0, R.string.edit).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
-        menu.add(0, 2, 1, R.string.delete).setShowAsAction(MenuItem.SHOW_AS_ACTION_NEVER)
+        menuInflater.inflate(R.menu.menu_event_detail, menu)
         return true
     }
-    override fun onOptionsItemSelected(item: MenuItem): Boolean = when (item.itemId) {
-        1 -> { startActivity(Intent(this, AddEventActivity::class.java).putExtra("event_id", eventId)); true }
-        2 -> {
-            AlertDialog.Builder(this).setTitle(R.string.delete_event)
-                .setMessage(R.string.delete_event_sessions).setNegativeButton(android.R.string.cancel, null)
-                .setPositiveButton(R.string.delete) { _, _ ->
-                    try { if (database.delete(eventId)) finish() else databaseError() }
-                    catch (error: SQLiteException) { databaseError() }
-                }.show(); true
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        when (item.itemId) {
+            R.id.actionEditEvent -> startActivity(Intent(this, AddEventActivity::class.java).putExtra("event_id", eventId))
+            R.id.actionDeleteEvent -> confirmDeleteEvent()
+            else -> return super.onOptionsItemSelected(item)
         }
-        else -> super.onOptionsItemSelected(item)
+        return true
     }
-    override fun onDestroy() { database.close(); super.onDestroy() }
+
+    private fun confirmDeleteEvent() {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.delete_event)
+            .setMessage(R.string.delete_event_sessions)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.delete) { _, _ ->
+                try {
+                    // SQLite also deletes the event's sessions through the foreign key.
+                    if (database.delete(eventId)) finish() else showDatabaseError()
+                } catch (error: SQLiteException) {
+                    showDatabaseError()
+                }
+            }.show()
+    }
+
+    private fun showDatabaseError() {
+        Toast.makeText(this, R.string.database_error, Toast.LENGTH_LONG).show()
+    }
+
+    override fun onSupportNavigateUp(): Boolean {
+        finish()
+        return true
+    }
+
+    override fun onDestroy() {
+        database.close()
+        super.onDestroy()
+    }
 }
