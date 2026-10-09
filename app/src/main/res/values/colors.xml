@@ -1,0 +1,12 @@
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    <color name="ink">#101828</color>
+    <color name="muted">#64748B</color>
+    <color name="border">#DCE3EF</color>
+    <color name="surface">#F7F9FC</color>
+    <color name="bmi_blue">#1565C0</color>
+    <color name="bmi_green">#008060</color>
+    <color name="bmi_orange">#AD5100</color>
+    <color name="bmi_red">#C62828</color>
+</resources>

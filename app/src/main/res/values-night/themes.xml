@@ -1,0 +1,5 @@
+<resources>
+    <style name="Base.Theme.Uoglogbook" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">#5036FF</item>
+    </style>
+</resources>

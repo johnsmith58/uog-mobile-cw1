@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/surface"
+    android:orientation="vertical">
+    <androidx.appcompat.widget.Toolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/white"
+        app:title="@string/new_event"
+        app:titleTextColor="@color/ink" />
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+        <TextView
+            style="@style/EventDetail"
+            android:text="@string/form_intro" />
+        <TextView
+            style="@style/FieldLabel"
+            android:labelFor="@id/nameInput"
+            android:text="@string/event_name" />
+        <EditText
+            android:id="@+id/nameInput"
+            style="@style/EventInput"
+            android:hint="@string/name_hint"
+            android:inputType="textCapSentences" />
+        <TextView
+            style="@style/FieldLabel"
+            android:labelFor="@id/dateInput"
+            android:text="@string/event_date" />
+        <EditText
+            android:id="@+id/dateInput"
+            style="@style/EventInput"
+            android:hint="@string/date_hint"
+            android:inputType="none"
+            android:focusable="false"
+            android:clickable="true" />
+        <TextView
+            style="@style/EventDetail"
+            android:text="@string/date_help" />
+        <TextView
+            style="@style/FieldLabel"
+            android:labelFor="@id/locationInput"
+            android:text="@string/location" />
+        <EditText
+            android:id="@+id/locationInput"
+            style="@style/EventInput"
+            android:hint="@string/location_hint"
+            android:inputType="textCapSentences" />
+        <TextView
+            style="@style/FieldLabel"
+            android:labelFor="@id/organiserInput"
+            android:text="@string/organiser" />
+        <EditText
+            android:id="@+id/organiserInput"
+            style="@style/EventInput"
+            android:hint="@string/organiser_hint"
+            android:inputType="textCapSentences" />
+        <TextView
+            style="@style/FieldLabel"
+            android:labelFor="@id/typeSpinner"
+            android:text="@string/event_type" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/input_background">
+        <Spinner
+            android:id="@+id/typeSpinner"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:entries="@array/event_types"
+            android:paddingHorizontal="12dp"
+            android:spinnerMode="dropdown" />
+        </FrameLayout>
+        <TextView
+            style="@style/FieldLabel"
+            android:labelFor="@id/statusSpinner"
+            android:text="@string/event_status" />
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/input_background">
+            <Spinner
+                android:id="@+id/statusSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:entries="@array/event_statuses"
+                android:paddingHorizontal="12dp"
+                android:spinnerMode="dropdown" />
+        </FrameLayout>
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/submitButton"
+            android:layout_width="match_parent"
+            android:layout_height="64dp"
+            android:layout_marginTop="24dp"
+            android:text="@string/add_event"
+            android:textSize="18sp"
+            app:backgroundTint="@color/ink"
+            app:cornerRadius="14dp" />
+    </LinearLayout>
+    </ScrollView>
+</LinearLayout>

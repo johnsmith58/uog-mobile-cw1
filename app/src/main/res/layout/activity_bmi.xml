@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/white"
+    android:fillViewport="true">
+
+  <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+      <TextView
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:labelFor="@id/weightInput"
+          android:text="@string/weight"
+          android:textColor="@color/ink"
+          android:textSize="18sp"
+          android:textStyle="bold" />
+
+      <RadioGroup
+          android:id="@+id/weightUnits"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:background="@drawable/toggle_background"
+          android:checkedButton="@id/kg"
+          android:orientation="horizontal"
+          android:padding="4dp">
+        <RadioButton
+            android:id="@+id/kg"
+            style="@style/UnitButton"
+            android:text="@string/kg" />
+        <RadioButton
+            android:id="@+id/lb"
+            style="@style/UnitButton"
+            android:text="@string/lb" />
+      </RadioGroup>
+    </LinearLayout>
+    <EditText
+        android:id="@+id/weightInput"
+        style="@style/MeasurementInput"
+        android:contentDescription="@string/weight_kg"
+        android:hint="@string/weight_kg" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+      <TextView
+          android:layout_width="0dp"
+          android:layout_height="wrap_content"
+          android:layout_weight="1"
+          android:labelFor="@id/heightInput"
+          android:text="@string/height"
+          android:textColor="@color/ink"
+          android:textSize="18sp"
+          android:textStyle="bold" />
+
+      <RadioGroup
+          android:id="@+id/heightUnits"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:background="@drawable/toggle_background"
+          android:checkedButton="@id/cm"
+          android:orientation="horizontal"
+          android:padding="4dp">
+        <RadioButton
+            android:id="@+id/cm"
+            style="@style/UnitButton"
+            android:text="@string/cm" />
+        <RadioButton
+            android:id="@+id/ft"
+            style="@style/UnitButton"
+            android:text="@string/ft_in" />
+      </RadioGroup>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal">
+      <EditText
+          android:id="@+id/heightInput"
+          style="@style/MeasurementInput"
+          android:layout_width="0dp"
+          android:layout_weight="1"
+          android:contentDescription="@string/height_cm"
+          android:hint="@string/height_cm" />
+      <EditText
+          android:id="@+id/inchesInput"
+          style="@style/MeasurementInput"
+          android:layout_width="0dp"
+          android:layout_weight="1"
+          android:layout_marginStart="12dp"
+          android:contentDescription="@string/height_in"
+          android:hint="@string/height_in"
+          android:visibility="gone" />
+    </LinearLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/calculateButton"
+        android:layout_width="match_parent"
+        android:layout_height="68dp"
+        android:layout_marginTop="24dp"
+        android:text="@string/calculate"
+        android:textSize="18sp"
+        android:textColor="@color/white"
+        app:backgroundTint="@color/ink"
+        app:cornerRadius="16dp" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="24dp"
+        android:id="@+id/resultCard"
+        android:visibility="gone"
+        android:background="@drawable/card_background"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+      <TextView
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:text="@string/your_bmi"
+          android:letterSpacing="0.1"
+          android:textColor="@color/muted"
+          android:textStyle="bold" />
+
+      <TextView
+          android:id="@+id/result"
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:accessibilityLiveRegion="polite"
+          android:text="@string/empty_result"
+          android:textColor="@color/bmi_green"
+          android:textSize="56sp"
+          android:textStyle="bold" />
+
+      <TextView
+          android:id="@+id/category"
+          android:layout_width="wrap_content"
+          android:layout_height="wrap_content"
+          android:background="@drawable/badge_background"
+          android:paddingHorizontal="14dp"
+          android:paddingVertical="8dp"
+          android:text="@string/awaiting"
+          android:textColor="@color/bmi_green"
+          android:textStyle="bold" />
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="24dp"
+          android:orientation="horizontal">
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:orientation="vertical">
+          <View
+              android:layout_width="match_parent"
+              android:layout_height="8dp"
+              android:background="#BCE4FA" />
+          <TextView
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="8dp"
+              android:gravity="center"
+              android:text="@string/underweight"
+              android:textColor="@color/muted"
+              android:textSize="10sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:orientation="vertical">
+          <View
+              android:layout_width="match_parent"
+              android:layout_height="8dp"
+              android:background="#00BD85" />
+          <TextView
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="8dp"
+              android:gravity="center"
+              android:text="@string/healthy_short"
+              android:textColor="@color/muted"
+              android:textSize="10sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:orientation="vertical">
+          <View
+              android:layout_width="match_parent"
+              android:layout_height="8dp"
+              android:background="#FFE0B2" />
+          <TextView
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="8dp"
+              android:gravity="center"
+              android:text="@string/overweight"
+              android:textColor="@color/muted"
+              android:textSize="10sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:layout_marginHorizontal="2dp"
+            android:orientation="vertical">
+          <View
+              android:layout_width="match_parent"
+              android:layout_height="8dp"
+              android:background="#FFC4D2" />
+          <TextView
+              android:layout_width="match_parent"
+              android:layout_height="wrap_content"
+              android:layout_marginTop="8dp"
+              android:gravity="center"
+              android:text="@string/obesity"
+              android:textColor="@color/muted"
+              android:textSize="10sp" />
+        </LinearLayout>
+      </LinearLayout>
+
+      <LinearLayout
+          android:layout_width="match_parent"
+          android:layout_height="wrap_content"
+          android:layout_marginTop="24dp"
+          android:background="@drawable/feedback_background"
+          android:orientation="vertical"
+          android:padding="16dp">
+        <TextView
+            android:id="@+id/range"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/result_hint"
+            android:textColor="@color/ink"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+        <TextView
+            android:id="@+id/feedback"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:lineSpacingExtra="4dp"
+            android:text="@string/bmi_note"
+            android:textColor="@color/muted"
+            android:textSize="14sp" />
+      </LinearLayout>
+
+      <com.google.android.material.button.MaterialButton
+          android:id="@+id/resetButton"
+          style="@style/Widget.Material3.Button.TextButton"
+          android:layout_width="match_parent"
+          android:layout_height="56dp"
+          android:layout_marginTop="16dp"
+          android:text="@string/reset"
+          android:textColor="@color/muted"
+          android:textSize="18sp" />
+    </LinearLayout>
+  </LinearLayout>
+</ScrollView>

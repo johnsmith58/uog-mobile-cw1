@@ -1,0 +1,90 @@
+<resources>
+    <string name="app_name">BMI Calculator</string>
+    <string name="weight">Your weight</string>
+    <string name="height">Your height</string>
+    <string name="kg">KG</string>
+    <string name="lb">LB</string>
+    <string name="cm">CM</string>
+    <string name="ft_in">FT / IN</string>
+    <string name="weight_kg">Weight (kg)</string>
+    <string name="weight_lb">Weight (lb)</string>
+    <string name="height_cm">Height (cm)</string>
+    <string name="height_ft">Feet</string>
+    <string name="height_in">Inches</string>
+    <string name="calculate">Calculate my BMI  →</string>
+    <string name="reset">↻  Start again</string>
+    <string name="your_bmi">YOUR BMI</string>
+    <string name="empty_result">—</string>
+    <string name="awaiting">Enter your details</string>
+    <string name="result_hint">Your result will appear here.</string>
+<!--    <string name="required">This field is required.</string>-->
+    <string name="invalid_number">Enter a valid number.</string>
+    <string name="weight_range">Use 20–350 kg (about 44.1–771.6 lb).</string>
+    <string name="height_range">Use a total height of 100–250 cm (about 3 ft 3.4 in–8 ft 2.4 in).</string>
+    <string name="feet_range">Enter whole feet from 0 to 8.</string>
+    <string name="inches_range">Enter inches from 0 to less than 12.</string>
+    <string name="bmi_value">%1$.1f</string>
+    <string name="underweight">Underweight</string>
+    <string name="healthy">Healthy weight</string>
+    <string name="healthy_short">Healthy</string>
+    <string name="overweight">Overweight</string>
+    <string name="obesity">Obesity</string>
+    <string name="range_under">Below 18.5</string>
+    <string name="range_healthy">18.5 – &lt;25</string>
+    <string name="range_over">25 – &lt;30</string>
+    <string name="range_obesity">30 and above</string>
+    <string name="feedback_under">Your BMI is in the underweight range.</string>
+    <string name="feedback_healthy">Your BMI is in the healthy range.</string>
+    <string name="feedback_over">Your BMI is in the overweight range.</string>
+    <string name="feedback_obesity">Your BMI is in the obesity range.</string>
+    <string name="bmi_note">For adults aged 20+. BMI is a screening measure, not a diagnosis.</string>
+
+    <string name="event_app_name">Event Tracker</string>
+    <string name="all_events">All events</string>
+    <string name="new_event">New event</string>
+    <string name="add_new">+  Add new event</string>
+    <string name="add_event">+  Add event</string>
+    <string name="form_intro">Enter the event information below. All fields are required.</string>
+    <string name="event_name">Event name</string>
+    <string name="event_date">Event date</string>
+    <string name="location">Location</string>
+    <string name="organiser">Organiser</string>
+    <string name="event_type">Event type</string>
+    <string name="name_hint">e.g. Product Design Summit</string>
+    <string name="date_hint">YYYY-MM-DD</string>
+    <string name="location_hint">Venue or address</string>
+    <string name="organiser_hint">Person or organisation</string>
+    <string name="date_help">Date format: YYYY-MM-DD</string>
+    <string name="required">This field is required.</string>
+    <string name="invalid_date">Enter a real date in YYYY-MM-DD format.</string>
+    <string name="empty_events">No events yet. Tap Add new event to get started.</string>
+    <string name="location_value">Location: %1$s</string>
+    <string name="organiser_value">Organiser: %1$s</string>
+    <plurals name="event_count">
+        <item quantity="one">%d event found</item>
+        <item quantity="other">%d events found</item>
+    </plurals>
+    <string-array name="event_types">
+        <item>Conference</item>
+        <item>Workshop</item>
+        <item>Seminar</item>
+        <item>Social</item>
+        <item>Other</item>
+    </string-array>
+    <string name="event_status">Event status</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="edit_event">Edit event</string>
+    <string name="save_changes">Save changes</string>
+    <string name="delete_event">Delete event?</string>
+    <string name="delete_question">Delete “%1$s”? This cannot be undone.</string>
+    <string name="database_error">Could not load or save this event. Please try again.</string>
+    <string name="event_created">Event created successfully.</string>
+    <string name="event_updated">Event updated successfully.</string>
+    <string name="event_deleted">Event deleted successfully.</string>
+    <string-array name="event_statuses">
+        <item>Upcoming</item>
+        <item>Completed</item>
+        <item>Cancelled</item>
+    </string-array>
+</resources>
