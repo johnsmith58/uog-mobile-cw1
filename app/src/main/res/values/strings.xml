@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">BMI Calculator</string>
+    <string name="app_name">Event Manager</string>
     <string name="weight">Your weight</string>
     <string name="height">Your height</string>
     <string name="kg">KG</string>
@@ -40,23 +40,23 @@
     <string name="bmi_note">For adults aged 20+. BMI is a screening measure, not a diagnosis.</string>
 
     <string name="event_app_name">Event Tracker</string>
-    <string name="all_events">All events</string>
+    <string name="all_events">Event Manager</string>
     <string name="new_event">New event</string>
     <string name="add_new">+  Add new event</string>
     <string name="add_event">+  Add event</string>
-    <string name="form_intro">Enter the event information below. All fields are required.</string>
+    <string name="form_intro">Enter the event information below. Fields marked optional may be left blank.</string>
     <string name="event_name">Event name</string>
     <string name="event_date">Event date</string>
     <string name="location">Location</string>
     <string name="organiser">Organiser</string>
     <string name="event_type">Event type</string>
     <string name="name_hint">e.g. Product Design Summit</string>
-    <string name="date_hint">YYYY-MM-DD</string>
+    <string name="date_hint">DD/MM/YYYY</string>
     <string name="location_hint">Venue or address</string>
     <string name="organiser_hint">Person or organisation</string>
-    <string name="date_help">Date format: YYYY-MM-DD</string>
+    <string name="date_help">Date format: DD/MM/YYYY</string>
     <string name="required">This field is required.</string>
-    <string name="invalid_date">Enter a real date in YYYY-MM-DD format.</string>
+    <string name="invalid_date">Enter a real date in DD/MM/YYYY format.</string>
     <string name="empty_events">No events yet. Tap Add new event to get started.</string>
     <string name="location_value">Location: %1$s</string>
     <string name="organiser_value">Organiser: %1$s</string>
@@ -87,4 +87,63 @@
         <item>Completed</item>
         <item>Cancelled</item>
     </string-array>
+    <string name="description">Event description (optional)</string>
+    <string name="contact_email">Contact email (optional)</string>
+    <string name="contact_phone">Contact phone (optional)</string>
+    <string name="required_name">Please enter the event name</string>
+    <string name="required_date">Please enter the event date</string>
+    <string name="required_location">Please enter the location</string>
+    <string name="required_organiser">Please enter the organiser</string>
+    <string name="invalid_email">Please enter a valid email address</string>
+    <string name="invalid_phone">Enter a phone number with 7–15 digits, optional leading +, spaces, hyphens or parentheses.</string>
+    <string name="duplicate_event">An event with the same name and date already exists.</string>
+    <string name="review_event">Review event details</string>
+    <string name="confirm_save">Confirm and save</string>
+    <string name="not_provided">Not provided</string>
+    <string name="review_details">Event name: %1$s\nDate: %2$s\nLocation: %3$s\nOrganiser: %4$s\nType: %5$s\nStatus: %6$s\n\nDescription: %7$s\nContact email: %8$s\nContact phone: %9$s</string>
+
+    <string name="event_details">Event details</string>
+    <string name="sessions">Sessions</string>
+    <string name="add_session">+ Add session</string>
+    <string name="edit_session">Edit session</string>
+    <string name="session_name">Session name</string>
+    <string name="session_time">Time (HH:MM)</string>
+    <string name="session_type">Type</string>
+    <string name="session_speaker">Speaker (optional)</string>
+    <string name="session_room">Room (optional)</string>
+    <string name="session_description">Description (optional)</string>
+    <string name="session_form_intro">Session name, time and type are required. Other fields are optional.</string>
+    <string name="generated_session_id">Session ID: Generated automatically on save</string>
+    <string name="session_id_value">Session ID: %1$d</string>
+    <string name="session_id_type">Session #%1$d · %2$s</string>
+    <string name="required_session_name">Please enter the session name</string>
+    <string name="required_session_time">Please enter the session time</string>
+    <string name="invalid_time">Enter a valid time in HH:MM format (00:00–23:59).</string>
+    <string name="session_saved">Session saved successfully.</string>
+    <string name="delete_session">Delete session?</string>
+    <string name="delete_event_sessions">Delete this event and all its sessions? This cannot be undone.</string>
+    <string name="search_sessions">Search sessions by name or description</string>
+    <string name="empty_sessions">No matching sessions. Add a session or adjust your search.</string>
+    <string name="session_result_count">%1$d shown · %2$d total sessions</string>
+    <string name="speaker_value">Speaker: %1$s</string>
+    <string name="room_value">Room: %1$s</string>
+    <string name="search_events">Search name or description</string>
+    <string name="advanced_search">Advanced search</string>
+    <string name="search_date">Event date (DD/MM/YYYY)</string>
+    <string name="search_organiser">Search organiser</string>
+    <string name="clear_filters">Clear filters</string>
+    <string name="dashboard_counts">%1$d Events   ·   %2$d Sessions   ·   %3$d Upcoming</string>
+    <string name="event_session_count">%1$d sessions</string>
+    <string name="no_matching_events">No matching events. Adjust your search or create an event.</string>
+    <string-array name="session_types">
+        <item>Workshop</item><item>Presentation</item><item>Panel Discussion</item>
+        <item>Networking</item><item>Keynote</item><item>Others</item>
+    </string-array>
+    <string name="about_event">About this event</string>
+    <string name="event_overview">%1$s · %2$s\n%3$s\n%4$s</string>
+    <string name="about_details">%1$s\n\nOrganised by\n%2$s\n\nEmail\n%3$s\n\nPhone\n%4$s</string>
+    <string name="add_session_title">Add session</string>
+    <string name="organised_by_value">Organised by\n%1$s</string>
+    <string name="email_value">Email\n%1$s</string>
+    <string name="phone_value">Phone\n%1$s</string>
 </resources>

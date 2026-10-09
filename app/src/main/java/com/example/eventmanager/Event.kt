@@ -10,5 +10,8 @@ data class Event(
     val organiser: String,
     val type: String,
     val status: String = "Upcoming",
-    val id: Long = 0
+    val id: Long = 0,
+    val description: String = "",
+    val contactEmail: String = "",
+    val contactPhone: String = ""
 )

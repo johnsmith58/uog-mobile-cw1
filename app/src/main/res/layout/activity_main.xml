@@ -2,6 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
+    android:focusableInTouchMode="true"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/surface"
@@ -16,6 +17,76 @@
         android:textSize="28sp"
         android:textStyle="bold" />
 
+    <TextView
+        android:id="@+id/dashboardCounts"
+        style="@style/EventDetail"
+        android:layout_marginHorizontal="20dp"
+        android:paddingBottom="12dp" />
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <EditText
+            android:id="@+id/eventSearchInput"
+            style="@style/EventInput"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_marginTop="0dp"
+            android:drawableStart="@drawable/ic_search"
+            android:drawablePadding="10dp"
+            android:hint="@string/search_events"
+            android:inputType="text" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/filterButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:padding="0dp"
+            android:insetTop="0dp"
+            android:insetBottom="0dp"
+            android:contentDescription="@string/advanced_search"
+            app:backgroundTint="#345BFF"
+            app:cornerRadius="12dp"
+            app:icon="@drawable/ic_filter"
+            app:iconGravity="textStart"
+            app:iconPadding="0dp"
+            app:iconSize="20dp"
+            app:iconTint="@color/white" />
+    </LinearLayout>
+    <LinearLayout
+        android:id="@+id/advancedFilters"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+        <EditText
+            android:id="@+id/searchDateInput"
+            style="@style/EventInput"
+            android:hint="@string/search_date"
+            android:inputType="date"
+            android:focusable="false"
+            android:clickable="true"
+            android:drawableEnd="@drawable/ic_calendar"
+            android:drawablePadding="10dp" />
+        <EditText
+            android:id="@+id/searchOrganiserInput"
+            style="@style/EventInput"
+            android:hint="@string/search_organiser"
+            android:inputType="text" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/clearFiltersButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:text="@string/clear_filters"
+            style="@style/Widget.Material3.Button.TextButton" />
+    </LinearLayout>
     <TextView
         android:id="@+id/eventCount"
         android:layout_width="match_parent"

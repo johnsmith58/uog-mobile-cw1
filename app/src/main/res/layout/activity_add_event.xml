@@ -43,9 +43,11 @@
             android:id="@+id/dateInput"
             style="@style/EventInput"
             android:hint="@string/date_hint"
-            android:inputType="none"
             android:focusable="false"
-            android:clickable="true" />
+            android:clickable="true"
+            android:drawableEnd="@drawable/ic_calendar"
+            android:drawablePadding="10dp"
+            android:inputType="date" />
         <TextView
             style="@style/EventDetail"
             android:text="@string/date_help" />
@@ -101,6 +103,37 @@
                 android:paddingHorizontal="12dp"
                 android:spinnerMode="dropdown" />
         </FrameLayout>
+        <TextView
+            style="@style/FieldLabel"
+            android:labelFor="@id/descriptionInput"
+            android:text="@string/description" />
+        <EditText
+            android:id="@+id/descriptionInput"
+            style="@style/EventInput"
+            android:hint="@string/description"
+            android:inputType="textMultiLine|textCapSentences"
+            android:singleLine="false"
+            android:gravity="top|start"
+            android:paddingTop="10dp"
+            android:layout_height="112dp" />
+        <TextView
+            style="@style/FieldLabel"
+            android:labelFor="@id/emailInput"
+            android:text="@string/contact_email" />
+        <EditText
+            android:id="@+id/emailInput"
+            style="@style/EventInput"
+            android:hint="@string/contact_email"
+            android:inputType="textEmailAddress" />
+        <TextView
+            style="@style/FieldLabel"
+            android:labelFor="@id/phoneInput"
+            android:text="@string/contact_phone" />
+        <EditText
+            android:id="@+id/phoneInput"
+            style="@style/EventInput"
+            android:hint="@string/contact_phone"
+            android:inputType="phone" />
         <com.google.android.material.button.MaterialButton
             android:id="@+id/submitButton"
             android:layout_width="match_parent"
@@ -108,7 +141,7 @@
             android:layout_marginTop="24dp"
             android:text="@string/add_event"
             android:textSize="18sp"
-            app:backgroundTint="@color/ink"
+            app:backgroundTint="#345BFF"
             app:cornerRadius="14dp" />
     </LinearLayout>
     </ScrollView>

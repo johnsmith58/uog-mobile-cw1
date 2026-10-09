@@ -14,10 +14,12 @@ class EventDatabaseTest {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val databaseName = "events-test-${System.nanoTime()}.db"
         val original = Event("O'Brien's seminar", LocalDate.of(2028, 2, 29),
-            "Hall A", "Students' Union", "Seminar", "Upcoming")
+            "Hall A", "Students' Union", "Seminar", "Upcoming", description = "A student seminar",
+            contactEmail = "hello@example.com", contactPhone = "+95 9123456789")
         try {
             EventDatabase(context, databaseName).use { db ->
                 assertTrue(db.save(original))
+                assertFalse(db.save(original.copy(name = "  O'Brien's seminar  ")))
                 assertTrue(db.save(original.copy(name = "Second event")))
             }
             var id = 0L
@@ -27,6 +29,8 @@ class EventDatabaseTest {
                 val saved = events.first { it.name == original.name }
                 id = saved.id
                 assertTrue(id > 0)
+                assertTrue(db.save(saved))
+                assertFalse(db.save(saved.copy(name = "Second event")))
                 assertEquals(original.copy(id = id), saved)
                 assertTrue(db.save(saved.copy(name = "Updated", status = "Completed")))
             }

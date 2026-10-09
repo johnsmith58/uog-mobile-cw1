@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper
 import java.time.LocalDate
 
 class EventDatabase(context: Context, name: String = "events.db") :
-    SQLiteOpenHelper(context, name, null, 1) {
+    SQLiteOpenHelper(context, name, null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""
@@ -19,31 +19,72 @@ class EventDatabase(context: Context, name: String = "events.db") :
                 location TEXT NOT NULL,
                 organiser TEXT NOT NULL,
                 type TEXT NOT NULL,
-                status TEXT NOT NULL
+                status TEXT NOT NULL,
+                description TEXT NOT NULL DEFAULT '',
+                contact_email TEXT NOT NULL DEFAULT '',
+                contact_phone TEXT NOT NULL DEFAULT ''
             )
         """.trimIndent())
+        createSessions(db)
+    }
+
+    override fun onConfigure(db: SQLiteDatabase) {
+        db.setForeignKeyConstraintsEnabled(true)
+    }
+
+    private fun createSessions(db: SQLiteDatabase) {
+        db.execSQL("""CREATE TABLE sessions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
+            name TEXT NOT NULL, time TEXT NOT NULL, type TEXT NOT NULL,
+            speaker TEXT NOT NULL DEFAULT '', room TEXT NOT NULL DEFAULT '',
+            description TEXT NOT NULL DEFAULT '')""")
+        db.execSQL("CREATE INDEX sessions_event_id ON sessions(event_id)")
     }
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        // Add migrations here if a future version changes the table.
+        if (oldVersion < 2) {
+            for (column in listOf("description", "contact_email", "contact_phone")) {
+                db.execSQL("ALTER TABLE events ADD COLUMN $column TEXT NOT NULL DEFAULT ''")
+            }
+        }
+        if (oldVersion < 3) createSessions(db)
     }
 
     // ContentValues and selection arguments safely handle user-entered text.
     fun save(event: Event): Boolean {
-        val values = ContentValues().apply {
-            put("name", event.name)
-            put("date", event.date.toString())
-            put("location", event.location)
-            put("organiser", event.organiser)
-            put("type", event.type)
-            put("status", event.status)
-        }
-        return if (event.id == 0L) {
-            writableDatabase.insertOrThrow("events", null, values) != -1L
-        } else {
-            writableDatabase.update("events", values, "id = ?", arrayOf(event.id.toString())) == 1
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            if (hasDuplicate(event)) return false
+            val values = ContentValues().apply {
+                put("name", event.name)
+                put("date", event.date.toString())
+                put("location", event.location)
+                put("organiser", event.organiser)
+                put("type", event.type)
+                put("status", event.status)
+                put("description", event.description)
+                put("contact_email", event.contactEmail)
+                put("contact_phone", event.contactPhone)
+            }
+            val saved = if (event.id == 0L) {
+                writableDatabase.insertOrThrow("events", null, values) != -1L
+            } else {
+                db.update("events", values, "id = ?", arrayOf(event.id.toString())) == 1
+            }
+            db.setTransactionSuccessful()
+            return saved
+        } finally {
+            db.endTransaction()
         }
     }
+
+    fun hasDuplicate(event: Event): Boolean =
+        readableDatabase.rawQuery(
+            "SELECT 1 FROM events WHERE lower(trim(name)) = lower(trim(?)) AND date = ? AND id != ? LIMIT 1",
+            arrayOf(event.name, event.date.toString(), event.id.toString())
+        ).use { it.moveToFirst() }
 
     fun getAll(): List<Event> {
         val events = mutableListOf<Event>()
@@ -62,12 +103,56 @@ class EventDatabase(context: Context, name: String = "events.db") :
     fun delete(id: Long): Boolean =
         writableDatabase.delete("events", "id = ?", arrayOf(id.toString())) == 1
 
+
+    fun searchEvents(query: String = "", date: LocalDate? = null, organiser: String = ""): List<Event> {
+        val result = mutableListOf<Event>()
+        readableDatabase.rawQuery("""SELECT * FROM events WHERE
+            (instr(lower(name), lower(?)) > 0 OR instr(lower(description), lower(?)) > 0)
+            AND (? = '' OR date = ?) AND instr(lower(organiser), lower(?)) > 0
+            ORDER BY date, id""", arrayOf(query, query, date?.toString() ?: "", date?.toString() ?: "", organiser)).use {
+            while (it.moveToNext()) result.add(readEvent(it))
+        }
+        return result
+    }
+
+    fun sessionCount(eventId: Long): Int = readableDatabase.rawQuery(
+        "SELECT count(*) FROM sessions WHERE event_id = ?", arrayOf(eventId.toString())
+    ).use { it.moveToFirst(); it.getInt(0) }
+
+    fun getSessions(eventId: Long, query: String = ""): List<EventSession> {
+        val result = mutableListOf<EventSession>()
+        readableDatabase.rawQuery("""SELECT * FROM sessions WHERE event_id = ?
+            AND (instr(lower(name), lower(?)) > 0 OR instr(lower(description), lower(?)) > 0)
+            ORDER BY time, id""", arrayOf(eventId.toString(), query, query)).use { c ->
+            fun text(column: String) = c.getString(c.getColumnIndexOrThrow(column))
+            while (c.moveToNext()) result.add(EventSession(
+                c.getLong(c.getColumnIndexOrThrow("id")), eventId, text("name"), text("time"),
+                text("type"), text("speaker"), text("room"), text("description")))
+        }
+        return result
+    }
+
+    fun saveSession(session: EventSession): Boolean {
+        val values = ContentValues().apply {
+            put("event_id", session.eventId); put("name", session.name); put("time", session.time)
+            put("type", session.type); put("speaker", session.speaker); put("room", session.room)
+            put("description", session.description)
+        }
+        return if (session.id == 0L) writableDatabase.insertOrThrow("sessions", null, values) > 0
+        else writableDatabase.update("sessions", values, "id = ? AND event_id = ?",
+            arrayOf(session.id.toString(), session.eventId.toString())) == 1
+    }
+
+    fun deleteSession(id: Long, eventId: Long): Boolean = writableDatabase.delete(
+        "sessions", "id = ? AND event_id = ?", arrayOf(id.toString(), eventId.toString())) == 1
+
     private fun readEvent(cursor: Cursor): Event {
         fun text(column: String) = cursor.getString(cursor.getColumnIndexOrThrow(column))
         return Event(
             text("name"), LocalDate.parse(text("date")), text("location"),
             text("organiser"), text("type"), text("status"),
-            cursor.getLong(cursor.getColumnIndexOrThrow("id"))
+            cursor.getLong(cursor.getColumnIndexOrThrow("id")),
+            text("description"), text("contact_email"), text("contact_phone")
         )
     }
 }
