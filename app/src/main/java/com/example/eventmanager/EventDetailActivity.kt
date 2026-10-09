@@ -111,7 +111,9 @@ class EventDetailActivity : AppCompatActivity() {
         card.findViewById<TextView>(R.id.sessionTime).text = session.time
         card.findViewById<TextView>(R.id.sessionName).text = session.name
         card.findViewById<TextView>(R.id.sessionType).text = session.type.uppercase(Locale.getDefault())
+
         val speakerRoom = listOf(session.speaker, session.room).filter { it.isNotBlank() }.joinToString(" · ")
+
         card.findViewById<TextView>(R.id.sessionSpeakerRoom).apply {
             text = speakerRoom
             visibility = if (speakerRoom.isEmpty()) View.GONE else View.VISIBLE

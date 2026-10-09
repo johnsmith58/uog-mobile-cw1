@@ -8,14 +8,69 @@
     android:background="@color/surface"
     android:orientation="vertical">
 
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="20dp"
-        android:text="@string/all_events"
-        android:textColor="@color/ink"
-        android:textSize="28sp"
-        android:textStyle="bold" />
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/all_events"
+            android:textColor="@color/ink"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/syncButton"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_marginStart="8dp"
+            android:minWidth="0dp"
+            android:paddingHorizontal="12dp"
+            android:insetTop="4dp"
+            android:insetBottom="4dp"
+            android:text="@string/sync_label"
+            android:textAllCaps="false"
+            android:textSize="14sp"
+            android:textColor="#334155"
+            android:contentDescription="@string/cloud_sync"
+            app:backgroundTint="@color/white"
+            app:strokeColor="@color/border"
+            app:strokeWidth="1dp"
+            app:cornerRadius="8dp"
+            app:icon="@drawable/ic_cloud_sync"
+            app:iconTint="#334155"
+            app:iconGravity="textStart"
+            app:iconPadding="8dp"
+            app:iconSize="18dp" />
+    </LinearLayout>
+
+    <!-- Standard Android spinner, shown only while an upload is running. -->
+    <LinearLayout
+        android:id="@+id/syncLoading"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="12dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:visibility="gone">
+        <ProgressBar
+            style="?android:attr/progressBarStyleSmall"
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:indeterminate="true" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/cloud_uploading"
+            android:textColor="@color/muted" />
+    </LinearLayout>
 
     <TextView
         android:id="@+id/dashboardCounts"

@@ -30,8 +30,10 @@ class AddEventActivity : AppCompatActivity() {
             LocalDate.parse(value, dateFormat).takeIf { it.year > 0 } else null
     } catch (error: DateTimeParseException) { null }
     override fun onCreate(savedInstanceState: Bundle?) {
+
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+
         setContentView(R.layout.activity_add_event)
         setSupportActionBar(findViewById(R.id.toolbar))
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
@@ -67,6 +69,7 @@ class AddEventActivity : AppCompatActivity() {
                     finish()
                     return
                 }
+
                 name.setText(event.name)
                 date.setText(event.date.format(dateFormat))
                 description.setText(event.description)

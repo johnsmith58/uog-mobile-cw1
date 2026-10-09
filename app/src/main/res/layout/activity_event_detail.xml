@@ -28,7 +28,9 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
-                <TextView android:id="@+id/detailEventType" style="@style/EventBadge"/>
+                <TextView
+                    android:id="@+id/detailEventType"
+                    style="@style/EventBadge"/>
                 <TextView
                     android:id="@+id/detailEventStatus"
                     style="@style/EventBadge"

@@ -117,6 +117,7 @@ class BMIActivity : AppCompatActivity() {
             val ranges = listOf(R.string.range_under, R.string.range_healthy, R.string.range_over, R.string.range_obesity)
             val messages = listOf(R.string.feedback_under, R.string.feedback_healthy, R.string.feedback_over, R.string.feedback_obesity)
             val colour = getColor(colours[index])
+
             result.text = getString(R.string.bmi_value, bmi)
             result.setTextColor(colour)
             category.setText(labels[index])

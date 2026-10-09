@@ -28,7 +28,9 @@
                 android:id="@+id/sessionIdText"
                 android:text="@string/generated_session_id"
                 style="@style/EventDetail" />
-            <TextView android:text="@string/session_form_intro" style="@style/EventDetail"/>
+            <TextView
+                android:text="@string/session_form_intro"
+                style="@style/EventDetail"/>
             <TextView
                 android:text="@string/session_name"
                 style="@style/FieldLabel"

@@ -48,3 +48,48 @@ Create an event, show a validation error, review its details, and confirm the sa
 Open the event, add two sessions, edit one, and search by name or description.
 Show the organiser/date event filters. Finally, delete the event and explain why its
 sessions are removed automatically.
+
+## Cloud upload and automatic synchronisation
+
+- `CloudApi.kt` sends HTTP requests with JSON using `HttpURLConnection`.
+- `CloudSync.kt` builds an events-and-sessions JSON snapshot from SQLite and runs
+  requests on one background worker. The UI stays responsive.
+- `MainActivity.kt` handles the cloud button and displays connection/result messages.
+- `CloudUploadViewModel.kt` holds the upload/loading state during screen rotation.
+  The XML `ProgressBar` shows while uploading; the Sync button is disabled until it finishes.
+- `EventDatabase.kt` asks for automatic sync after successful local saves/deletes.
+- `network_security_config.xml` allows HTTP only for the local development server.
+
+### PHP server address
+
+The URL is configured in `res/values/strings.xml` as `cloud_api_base_url`.
+For the standard Android emulator it is `http://10.0.2.2:3000`: this address reaches
+`http://localhost:3000` on the computer. `localhost` inside Android means Android
+itself, not the computer.
+
+Keep the PHP/MySQL server running during the demonstration. The PHP scripts are in
+`../php-api`. For a physical phone, use a reachable server address (for example the
+computer's LAN address) and update the network-security domain if using local HTTP.
+For an internet-hosted service, use its HTTPS URL; a localhost server is a local demo.
+
+### Explain the sync flow
+
+1. The user taps the cloud icon and confirms uploading all events and sessions.
+   The supplied `upload.php` replaces the server data with the phone's snapshot.
+2. The app checks Android's validated internet connection and makes a read-only
+   request to `retrieve.php` to verify the PHP service is reachable.
+3. It sends `POST /upload.php` with `{ "events": [...] }`. Each event contains a
+   `sessions` array. Dates use the database format `YYYY-MM-DD`.
+4. Only after a successful response, it remembers that JSON snapshot locally and
+   enables automatic sync. PHP preserves mobile IDs, so separate ID mapping is unnecessary.
+5. Later edits (including session changes) send `PUT /update.php?id=<mobile ID>`.
+   Deleted events send `DELETE /delete.php?id=<mobile ID>`.
+6. New events use bulk upload because this API does not have a single-event insert.
+7. Failed uploads never change local records or the last successful snapshot.
+   Pending changes retry on later edits, when connectivity returns while the app is
+   running, or when the main screen resumes. No background work is promised after
+   Android stops the app; reopening it retries pending work.
+
+This is one-way synchronisation from the phone to the server. It does not download
+remote edits or merge changes from several phones. The bulk endpoint is intended
+for this assignment's single-device database.

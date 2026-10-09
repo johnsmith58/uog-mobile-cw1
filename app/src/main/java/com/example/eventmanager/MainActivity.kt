@@ -1,6 +1,12 @@
 package com.example.eventmanager
 
 import android.content.Intent
+import android.content.Context
+import android.net.ConnectivityManager
+import android.net.Network
+import android.net.NetworkCapabilities
+import androidx.appcompat.app.AlertDialog
+import androidx.lifecycle.ViewModelProvider
 import android.app.DatePickerDialog
 import android.database.sqlite.SQLiteException
 import android.widget.Toast
@@ -24,6 +30,15 @@ import androidx.recyclerview.widget.RecyclerView
 
 class MainActivity : AppCompatActivity() {
     private lateinit var database: EventDatabase
+    private lateinit var uploadState: CloudUploadViewModel
+    private lateinit var connectivityManager: ConnectivityManager
+    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+            if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
+                CloudSync.syncChanges(applicationContext)
+            }
+        }
+    }
     private val events = mutableListOf<Event>()
     private val createEvent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
@@ -50,18 +65,26 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         database = EventDatabase(this)
+        connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        connectivityManager.registerDefaultNetworkCallback(networkCallback)
+        findViewById<Button>(R.id.syncButton).setOnClickListener { confirmCloudUpload() }
+        observeUploadState()
+
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
             insets
         }
+
         findViewById<RecyclerView>(R.id.eventList).apply {
             layoutManager = LinearLayoutManager(this@MainActivity)
             adapter = this@MainActivity.adapter
         }
+
         for (id in listOf(R.id.eventSearchInput, R.id.searchDateInput, R.id.searchOrganiserInput)) {
             findViewById<EditText>(id).doAfterTextChanged { loadEvents() }
         }
+
         findViewById<EditText>(R.id.searchDateInput).apply {
             showSoftInputOnFocus = false
             setOnClickListener {
@@ -76,15 +99,18 @@ class MainActivity : AppCompatActivity() {
                 }, selected.year, selected.monthValue - 1, selected.dayOfMonth).show()
             }
         }
+
         findViewById<Button>(R.id.filterButton).setOnClickListener {
             val filters = findViewById<View>(R.id.advancedFilters)
             filters.visibility = if (filters.visibility == View.VISIBLE) View.GONE else View.VISIBLE
         }
+
         findViewById<Button>(R.id.clearFiltersButton).setOnClickListener {
             for (id in listOf(R.id.eventSearchInput, R.id.searchDateInput, R.id.searchOrganiserInput)) {
                 findViewById<EditText>(id).text.clear()
             }
         }
+
         findViewById<Button>(R.id.addButton).setOnClickListener {
             createEvent.launch(Intent(this, AddEventActivity::class.java))
         }
@@ -94,6 +120,44 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         loadEvents()
+        // Retry pending offline changes when the user returns to the app.
+        CloudSync.syncChanges(applicationContext)
+    }
+
+    private fun confirmCloudUpload() {
+        if (!CloudSync.hasInternet(this)) {
+            Toast.makeText(this, R.string.cloud_no_internet, Toast.LENGTH_LONG).show()
+            return
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle(R.string.cloud_sync_title)
+            .setMessage(R.string.cloud_sync_confirm)
+            .setNegativeButton(android.R.string.cancel, null)
+            .setPositiveButton(R.string.cloud_upload) { _, _ -> uploadAllEvents() }
+            .show()
+    }
+
+    private fun uploadAllEvents() {
+        uploadState.startUpload()
+    }
+
+    private fun observeUploadState() {
+        // The ViewModel keeps the loading state when Android recreates this screen.
+        uploadState = ViewModelProvider(this)[CloudUploadViewModel::class.java]
+
+        uploadState.uploading.observe(this) { uploading ->
+            findViewById<View>(R.id.syncLoading).visibility = if (uploading) View.VISIBLE else View.GONE
+            findViewById<Button>(R.id.syncButton).isEnabled = !uploading
+        }
+
+        uploadState.result.observe(this) { success ->
+            if (success != null) {
+                val message = if (success) R.string.cloud_sync_success else R.string.cloud_sync_failed
+                Toast.makeText(this, message, Toast.LENGTH_LONG).show()
+                uploadState.clearResult()
+            }
+        }
     }
 
     private fun loadEvents() {
@@ -106,12 +170,16 @@ class MainActivity : AppCompatActivity() {
                         .withResolverStyle(ResolverStyle.STRICT)).takeIf { it.year > 0 } else null
             } catch (error: java.time.format.DateTimeParseException) { null }
             dateInput.error = if (dateText.isNotEmpty() && date == null) getString(R.string.invalid_date) else null
+
             val savedEvents = if (dateInput.error != null) emptyList() else database.searchEvents(
                 findViewById<EditText>(R.id.eventSearchInput).text.toString().trim(), date,
                 findViewById<EditText>(R.id.searchOrganiserInput).text.toString().trim())
+
             events.clear()
             events.addAll(savedEvents)
+
             val all = database.getAll()
+
             sessionCounts.clear()
             all.forEach { sessionCounts[it.id] = database.sessionCount(it.id) }
             findViewById<TextView>(R.id.dashboardCounts).text = getString(R.string.dashboard_counts,
@@ -121,6 +189,7 @@ class MainActivity : AppCompatActivity() {
         }
         adapter.notifyDataSetChanged()
         val count = events.size
+
         findViewById<TextView>(R.id.eventCount).text =
             resources.getQuantityString(R.plurals.event_count, count, count)
         findViewById<TextView>(R.id.emptyMessage).setText(
@@ -134,6 +203,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        connectivityManager.unregisterNetworkCallback(networkCallback)
         database.close()
         super.onDestroy()
     }

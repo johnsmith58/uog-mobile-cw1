@@ -7,7 +7,7 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.time.LocalDate
 
-class EventDatabase(context: Context, name: String = "events.db") :
+class EventDatabase(private val context: Context, name: String = "events.db") :
     SQLiteOpenHelper(context, name, null, 3) {
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -57,6 +57,8 @@ class EventDatabase(context: Context, name: String = "events.db") :
         val db = writableDatabase
         // Keep the duplicate check and write together so another save cannot slip between them.
         db.beginTransaction()
+        var saved = false
+
         try {
             if (hasDuplicate(event)) return false
             val values = ContentValues().apply {
@@ -70,15 +72,18 @@ class EventDatabase(context: Context, name: String = "events.db") :
                 put("contact_email", event.contactEmail)
                 put("contact_phone", event.contactPhone)
             }
-            val saved = if (event.id == 0L) {
+
+            saved = if (event.id == 0L) {
                 writableDatabase.insertOrThrow("events", null, values) != -1L
             } else {
                 db.update("events", values, "id = ?", arrayOf(event.id.toString())) == 1
             }
+
             db.setTransactionSuccessful()
             return saved
         } finally {
             db.endTransaction()
+            if (saved) queueCloudSync()
         }
     }
 
@@ -90,6 +95,7 @@ class EventDatabase(context: Context, name: String = "events.db") :
 
     fun getAll(): List<Event> {
         val events = mutableListOf<Event>()
+
         readableDatabase.rawQuery("SELECT * FROM events ORDER BY id DESC", null).use { cursor ->
             while (cursor.moveToNext()) events.add(readEvent(cursor))
         }
@@ -102,20 +108,25 @@ class EventDatabase(context: Context, name: String = "events.db") :
         }
     }
 
-    fun delete(id: Long): Boolean =
-        writableDatabase.delete("events", "id = ?", arrayOf(id.toString())) == 1
+    fun delete(id: Long): Boolean {
+        val deleted = writableDatabase.delete("events", "id = ?", arrayOf(id.toString())) == 1
+        if (deleted) queueCloudSync()
+        return deleted
+    }
 
 
     // Empty filters match everything. instr finds partial text; lower ignores letter case.
     // Question marks pass user input safely as values rather than SQL commands.
     fun searchEvents(query: String = "", date: LocalDate? = null, organiser: String = ""): List<Event> {
         val result = mutableListOf<Event>()
+
         readableDatabase.rawQuery("""SELECT * FROM events WHERE
             (instr(lower(name), lower(?)) > 0 OR instr(lower(description), lower(?)) > 0)
             AND (? = '' OR date = ?) AND instr(lower(organiser), lower(?)) > 0
             ORDER BY date, id""", arrayOf(query, query, date?.toString() ?: "", date?.toString() ?: "", organiser)).use {
             while (it.moveToNext()) result.add(readEvent(it))
         }
+
         return result
     }
 
@@ -126,6 +137,7 @@ class EventDatabase(context: Context, name: String = "events.db") :
     // event_id keeps each search limited to the sessions of one selected event.
     fun getSessions(eventId: Long, query: String = ""): List<EventSession> {
         val result = mutableListOf<EventSession>()
+
         readableDatabase.rawQuery("""SELECT * FROM sessions WHERE event_id = ?
             AND (instr(lower(name), lower(?)) > 0 OR instr(lower(description), lower(?)) > 0)
             ORDER BY time, id""", arrayOf(eventId.toString(), query, query)).use { c ->
@@ -134,6 +146,7 @@ class EventDatabase(context: Context, name: String = "events.db") :
                 c.getLong(c.getColumnIndexOrThrow("id")), eventId, text("name"), text("time"),
                 text("type"), text("speaker"), text("room"), text("description")))
         }
+
         return result
     }
 
@@ -143,16 +156,29 @@ class EventDatabase(context: Context, name: String = "events.db") :
             put("type", session.type); put("speaker", session.speaker); put("room", session.room)
             put("description", session.description)
         }
-        return if (session.id == 0L) writableDatabase.insertOrThrow("sessions", null, values) > 0
+
+        val saved = if (session.id == 0L) writableDatabase.insertOrThrow("sessions", null, values) > 0
         else writableDatabase.update("sessions", values, "id = ? AND event_id = ?",
             arrayOf(session.id.toString(), session.eventId.toString())) == 1
+        if (saved) queueCloudSync()
+        return saved
     }
 
-    fun deleteSession(id: Long, eventId: Long): Boolean = writableDatabase.delete(
-        "sessions", "id = ? AND event_id = ?", arrayOf(id.toString(), eventId.toString())) == 1
+    fun deleteSession(id: Long, eventId: Long): Boolean {
+        val deleted = writableDatabase.delete("sessions", "id = ? AND event_id = ?",
+            arrayOf(id.toString(), eventId.toString())) == 1
+        if (deleted) queueCloudSync()
+        return deleted
+    }
+
+    private fun queueCloudSync() {
+        // Test databases must never trigger uploads of the real app database.
+        if (databaseName == "events.db") CloudSync.syncChanges(context)
+    }
 
     private fun readEvent(cursor: Cursor): Event {
         fun text(column: String) = cursor.getString(cursor.getColumnIndexOrThrow(column))
+
         return Event(
             text("name"), LocalDate.parse(text("date")), text("location"),
             text("organiser"), text("type"), text("status"),

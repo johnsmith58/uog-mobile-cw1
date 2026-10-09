@@ -36,6 +36,7 @@ class EventAdapter(
     override fun onBindViewHolder(holder: EventHolder, position: Int) {
         val event = events[position]
         val context = holder.itemView.context
+
         holder.name.text = event.name
         holder.description.text = event.description
         holder.description.visibility = if (event.description.isEmpty()) View.GONE else View.VISIBLE
@@ -48,6 +49,7 @@ class EventAdapter(
         holder.organiser.text = event.organiser
         holder.location.contentDescription = context.getString(R.string.location_value, event.location)
         holder.organiser.contentDescription = context.getString(R.string.organiser_value, event.organiser)
+
         EventBadges.bind(holder.type, holder.status, event)
     }
 }

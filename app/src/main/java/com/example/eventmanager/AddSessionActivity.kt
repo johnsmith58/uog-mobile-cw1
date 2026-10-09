@@ -43,8 +43,10 @@ class AddSessionActivity : AppCompatActivity() {
 
     private fun setupToolbar() {
         setSupportActionBar(findViewById(R.id.toolbar))
+
         supportActionBar?.setDisplayHomeAsUpEnabled(true)
         supportActionBar?.setTitle(if (sessionId == 0L) R.string.add_session_title else R.string.edit_session)
+
         // Keep the form above the system bars and keyboard, like the Add Event page.
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
             val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.ime())
@@ -60,6 +62,7 @@ class AddSessionActivity : AppCompatActivity() {
         speakerInput = findViewById(R.id.sessionSpeakerInput)
         roomInput = findViewById(R.id.sessionRoomInput)
         descriptionInput = findViewById(R.id.sessionDescriptionInput)
+
         findViewById<TextView>(R.id.sessionIdText).text = if (sessionId == 0L) {
             getString(R.string.generated_session_id)
         } else {
@@ -83,11 +86,13 @@ class AddSessionActivity : AppCompatActivity() {
                 finish()
                 return
             }
+
             nameInput.setText(session.name)
             timeInput.setText(session.time)
             speakerInput.setText(session.speaker)
             roomInput.setText(session.room)
             descriptionInput.setText(session.description)
+
             val types = resources.getStringArray(R.array.session_types)
             typeSpinner.setSelection(types.indexOf(session.type).coerceAtLeast(0))
         } catch (error: SQLiteException) {
@@ -101,6 +106,7 @@ class AddSessionActivity : AppCompatActivity() {
         val parts = timeInput.text.toString().split(":")
         val hour = parts.getOrNull(0)?.toIntOrNull()?.coerceIn(0, 23) ?: 9
         val minute = parts.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 59) ?: 0
+
         TimePickerDialog(this, { _, selectedHour, selectedMinute ->
             timeInput.setText(String.format(Locale.ROOT, "%02d:%02d", selectedHour, selectedMinute))
             timeInput.error = null
@@ -109,7 +115,9 @@ class AddSessionActivity : AppCompatActivity() {
 
     private fun validateInputs(): Boolean {
         nameInput.error = if (nameInput.text.isBlank()) getString(R.string.required_session_name) else null
+
         val time = timeInput.text.toString().trim()
+
         // The pattern accepts hours 00–23 and minutes 00–59.
         timeInput.error = when {
             time.isEmpty() -> getString(R.string.required_session_time)
@@ -125,6 +133,7 @@ class AddSessionActivity : AppCompatActivity() {
 
     private fun saveSession() {
         if (!validateInputs()) return
+
         val session = EventSession(
             id = sessionId,
             eventId = eventId,
