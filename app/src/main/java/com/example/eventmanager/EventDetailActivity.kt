@@ -1,6 +1,9 @@
 package com.example.eventmanager
 
 import android.content.Intent
+import android.content.ActivityNotFoundException
+import android.provider.CalendarContract
+import java.time.ZoneId
 import android.database.sqlite.SQLiteException
 import android.os.Bundle
 import android.view.Menu
@@ -32,6 +35,7 @@ class EventDetailActivity : AppCompatActivity() {
         database = EventDatabase(this)
         eventId = intent.getLongExtra("event_id", 0)
         setupToolbar()
+        findViewById<Button>(R.id.addToCalendarButton).setOnClickListener { addToCalendar() }
         findViewById<Button>(R.id.addSessionButton).setOnClickListener {
             startActivity(Intent(this, AddSessionActivity::class.java).putExtra("event_id", eventId))
         }
@@ -99,6 +103,40 @@ class EventDetailActivity : AppCompatActivity() {
             findViewById<TextView>(R.id.detailEventPhone).text = getString(R.string.phone_value, optionalValue(event.contactPhone))
         } catch (error: SQLiteException) {
             showDatabaseError()
+        }
+    }
+
+    private fun addToCalendar() {
+        val event = try { database.getById(eventId) } catch (error: SQLiteException) {
+            showDatabaseError()
+            return
+        } ?: return
+        // The calendar insert editor displays the supplied instants in the phone's
+        // timezone. Keep both endpoints inside the selected day so its inclusive
+        // end-date field does not show the following day. The editor handles storage.
+        val zone = ZoneId.systemDefault()
+        val start = event.date.atStartOfDay(zone).toInstant().toEpochMilli()
+        val end = event.date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1
+        val details = listOf(
+            event.description,
+            getString(R.string.organised_by_value, event.organiser),
+            if (event.contactEmail.isBlank()) "" else getString(R.string.email_value, event.contactEmail),
+            if (event.contactPhone.isBlank()) "" else getString(R.string.phone_value, event.contactPhone)
+        ).filter { it.isNotBlank() }.joinToString("\n\n")
+        val calendar = Intent(Intent.ACTION_INSERT).apply {
+            data = CalendarContract.Events.CONTENT_URI
+            putExtra(CalendarContract.Events.TITLE, event.name)
+            putExtra(CalendarContract.Events.EVENT_LOCATION, event.location)
+            putExtra(CalendarContract.Events.DESCRIPTION, details)
+            putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, true)
+            putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
+            putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
+        }
+        try {
+            // Let the calendar app ask the user to review and save the entry.
+            startActivity(calendar)
+        } catch (error: ActivityNotFoundException) {
+            Toast.makeText(this, R.string.calendar_unavailable, Toast.LENGTH_LONG).show()
         }
     }
 

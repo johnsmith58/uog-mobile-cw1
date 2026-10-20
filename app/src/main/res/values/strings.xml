@@ -186,4 +186,6 @@
     <string name="previous_photo">Previous</string>
     <string name="next_photo">Next</string>
     <string name="photo_position">%1$d of %2$d</string>
+    <string name="add_to_calendar">Add to calendar</string>
+    <string name="calendar_unavailable">No calendar app is available. Install or enable a calendar app and try again.</string>
 </resources>

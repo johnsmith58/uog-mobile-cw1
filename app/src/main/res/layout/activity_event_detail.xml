@@ -51,6 +51,17 @@
                 style="@style/EventDetail"
                 android:drawableStart="@drawable/ic_location"
                 android:drawablePadding="10dp" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/addToCalendarButton"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="16dp"
+                android:text="@string/add_to_calendar"
+                android:textAllCaps="false"
+                app:icon="@drawable/ic_calendar"
+                app:iconGravity="textStart"
+                app:cornerRadius="10dp" />
             <TextView
                 android:text="@string/about_event"
                 style="@style/FieldLabel"

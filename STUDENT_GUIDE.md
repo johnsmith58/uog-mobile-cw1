@@ -108,3 +108,12 @@ existing events. Cover photos appear in event cards and details; the detail page
 Manual POST uploads include base64 JPEG content rather than phone paths. The adjacent PHP API
 validates and saves the photo JSON in nullable events columns; `migration-photos.sql` upgrades an
 existing MySQL database. Null cover and empty gallery explicitly remove server photos.
+
+## Add to phone calendar
+
+The event details page opens the phone calendar using `ACTION_INSERT` with the event name,
+location, description, organiser, and optional contact details. Events become all-day entries
+on their saved date. Insert-editor times run from local midnight through the last millisecond
+of that same day, so the calendar editor does not display the following day as an inclusive end date.
+The user reviews and saves the event in their calendar app. No calendar permission is needed.
+If no calendar app handles insertion, the app displays a helpful message.
