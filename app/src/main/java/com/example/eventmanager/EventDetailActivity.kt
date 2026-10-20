@@ -7,6 +7,7 @@ import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -65,6 +66,28 @@ class EventDetailActivity : AppCompatActivity() {
                 finish()
                 return
             }
+            val cover = findViewById<ImageView>(R.id.detailCoverImage)
+            cover.visibility = if (event.coverImage.isEmpty()) View.GONE else View.VISIBLE
+            EventPhotos.show(cover, event.coverImage)
+            cover.setOnClickListener { openPhotos(listOf(event.coverImage), 0) }
+            val gallery = findViewById<LinearLayout>(R.id.detailGallery)
+            gallery.removeAllViews()
+            val galleryVisibility = if (event.galleryImages.isEmpty()) View.GONE else View.VISIBLE
+            findViewById<View>(R.id.detailGalleryTitle).visibility = galleryVisibility
+            findViewById<View>(R.id.detailGalleryScroll).visibility = galleryVisibility
+            event.galleryImages.forEachIndexed { index, name ->
+                val image = ImageView(this).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    background = getDrawable(R.drawable.input_background)
+                    clipToOutline = true
+                    contentDescription = getString(R.string.gallery_photo_description, index + 1)
+                }
+                gallery.addView(image, LinearLayout.LayoutParams((160 * resources.displayMetrics.density).toInt(), -1).apply {
+                    marginEnd = (8 * resources.displayMetrics.density).toInt()
+                })
+                EventPhotos.show(image, name)
+                image.setOnClickListener { openPhotos(event.galleryImages, index) }
+            }
             findViewById<TextView>(R.id.detailEventName).text = event.name
             EventBadges.bind(findViewById(R.id.detailEventType), findViewById(R.id.detailEventStatus), event)
             findViewById<TextView>(R.id.detailEventDate).text =
@@ -77,6 +100,12 @@ class EventDetailActivity : AppCompatActivity() {
         } catch (error: SQLiteException) {
             showDatabaseError()
         }
+    }
+
+    private fun openPhotos(images: List<String>, position: Int) {
+        startActivity(Intent(this, PhotoViewerActivity::class.java)
+            .putStringArrayListExtra("images", ArrayList(images))
+            .putExtra("position", position))
     }
 
     private fun optionalValue(value: String): String {
@@ -166,7 +195,7 @@ class EventDetailActivity : AppCompatActivity() {
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
                 try {
-                    // SQLite also deletes the event's sessions through the foreign key.
+                    // The database soft-deletes the event and its sessions together.
                     if (database.delete(eventId)) finish() else showDatabaseError()
                 } catch (error: SQLiteException) {
                     showDatabaseError()

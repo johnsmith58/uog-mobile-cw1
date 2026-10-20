@@ -5,8 +5,10 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="12dp"
     android:background="@drawable/input_background"
-    android:orientation="horizontal"
-    android:padding="16dp">
+    android:orientation="vertical"
+    android:clipToOutline="true">
+    <ImageView android:id="@+id/eventCardCover" android:layout_width="match_parent" android:layout_height="150dp" android:scaleType="centerCrop" android:contentDescription="@string/event_cover_description" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="16dp">
     <TextView
         android:id="@+id/dateBadge"
         android:layout_width="60dp"
@@ -129,5 +131,6 @@
                 android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
+    </LinearLayout>
     </LinearLayout>
 </LinearLayout>

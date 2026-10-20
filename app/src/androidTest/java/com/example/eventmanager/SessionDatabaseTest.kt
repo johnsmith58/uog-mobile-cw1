@@ -56,7 +56,7 @@ class SessionDatabaseTest {
                         buildList {
                             while (c.moveToNext()) {
                                 val column = c.getString(c.getColumnIndexOrThrow("name"))
-                                if (column !in listOf("created_at", "updated_at", "deleted_at")) add(column)
+                                if (column !in listOf("created_at", "updated_at", "deleted_at", "cover_image", "gallery_images")) add(column)
                             }
                         }.joinToString(",")
                     }

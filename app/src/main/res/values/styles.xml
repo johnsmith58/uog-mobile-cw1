@@ -70,4 +70,27 @@
         <item name="iconPadding">6dp</item>
         <item name="iconGravity">textStart</item>
     </style>
+    <style name="FormSectionTitle">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+    <style name="FormCard">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:background">@drawable/input_background</item>
+        <item name="android:padding">16dp</item>
+    </style>
+    <style name="FormLabel" parent="FieldLabel">
+        <item name="android:layout_marginTop">16dp</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="FormInput" parent="EventInput">
+        <item name="android:layout_height">52dp</item>
+        <item name="android:layout_marginTop">8dp</item>
+        <item name="android:textSize">15sp</item>
+    </style>
 </resources>

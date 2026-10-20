@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import android.widget.ImageView
 import androidx.recyclerview.widget.RecyclerView
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -14,6 +15,7 @@ class EventAdapter(
     private val sessionCounts: Map<Long, Int> = emptyMap()
 ) : RecyclerView.Adapter<EventAdapter.EventHolder>() {
     class EventHolder(view: View) : RecyclerView.ViewHolder(view) {
+        val cover: ImageView = view.findViewById(R.id.eventCardCover)
         val badge: TextView = view.findViewById(R.id.dateBadge)
         val name: TextView = view.findViewById(R.id.eventName)
         val date: TextView = view.findViewById(R.id.eventDate)
@@ -37,6 +39,8 @@ class EventAdapter(
         val event = events[position]
         val context = holder.itemView.context
 
+        holder.cover.visibility = if (event.coverImage.isEmpty()) View.GONE else View.VISIBLE
+        EventPhotos.show(holder.cover, event.coverImage)
         holder.name.text = event.name
         holder.description.text = event.description
         holder.description.visibility = if (event.description.isEmpty()) View.GONE else View.VISIBLE

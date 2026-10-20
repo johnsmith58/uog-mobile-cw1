@@ -93,3 +93,18 @@ must store these fields and filter `deleted_at` to preserve the same deletion hi
 
 Upload timestamps use UTC `YYYY-MM-DD HH:MM:SS` for MySQL DATETIME compatibility;
 SQLite retains ISO timestamps and nullable deletion markers.
+
+## Event cover and gallery photos
+
+The event form groups required information in Event essentials and all optional fields in More details.
+Users choose one cover and up to eight gallery photos using Photos or Android's Files picker; no URL field or
+broad storage permission is needed. Selected JPEG, PNG, and WebP images are decoded off the main
+thread, oriented and resized to 1280 pixels, and compressed to JPEG below 512 KiB each. App-owned
+copies remain available if the original photo moves or its permission expires. Selections survive
+rotation and are saved with the event; editing supports replacement and removal.
+
+SQLite version 5 adds `cover_image` and JSON `gallery_images` filename fields without deleting
+existing events. Cover photos appear in event cards and details; the detail page also shows the gallery.
+Manual POST uploads include base64 JPEG content rather than phone paths. The adjacent PHP API
+validates and saves the photo JSON in nullable events columns; `migration-photos.sql` upgrades an
+existing MySQL database. Null cover and empty gallery explicitly remove server photos.

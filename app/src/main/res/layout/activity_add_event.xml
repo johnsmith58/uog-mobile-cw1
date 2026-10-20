@@ -14,6 +14,7 @@
         app:title="@string/new_event"
         app:titleTextColor="@color/ink" />
     <ScrollView
+        android:id="@+id/eventFormScroll"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
@@ -23,93 +24,99 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:padding="20dp">
+        <TextView style="@style/FormSectionTitle" android:text="@string/event_essentials" />
+        <TextView style="@style/EventDetail" android:text="@string/essentials_help" android:layout_marginBottom="16dp" />
+        <LinearLayout style="@style/FormCard">
         <TextView
-            style="@style/EventDetail"
-            android:text="@string/form_intro" />
-        <TextView
-            style="@style/FieldLabel"
+            style="@style/FormLabel"
+            android:layout_marginTop="0dp"
             android:labelFor="@id/nameInput"
-            android:text="@string/event_name" />
+            android:text="@string/form_event_name" />
         <EditText
             android:id="@+id/nameInput"
-            style="@style/EventInput"
+            style="@style/FormInput"
             android:hint="@string/name_hint"
             android:inputType="textCapSentences" />
-        <TextView
-            style="@style/FieldLabel"
-            android:labelFor="@id/dateInput"
-            android:text="@string/event_date" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView style="@style/FormLabel" android:layout_width="0dp" android:layout_weight="1" android:layout_marginTop="0dp" android:labelFor="@id/dateInput" android:text="@string/form_event_date" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/date_hint" android:textSize="11sp" android:textColor="@color/muted" />
+        </LinearLayout>
         <EditText
             android:id="@+id/dateInput"
-            style="@style/EventInput"
+            style="@style/FormInput"
             android:hint="@string/date_hint"
             android:focusable="false"
             android:clickable="true"
-            android:drawableEnd="@drawable/ic_calendar"
+            android:drawableStart="@drawable/ic_calendar"
             android:drawablePadding="10dp"
             android:inputType="date" />
         <TextView
-            style="@style/EventDetail"
-            android:text="@string/date_help" />
-        <TextView
-            style="@style/FieldLabel"
+            style="@style/FormLabel"
             android:labelFor="@id/locationInput"
-            android:text="@string/location" />
+            android:text="@string/form_location" />
         <EditText
             android:id="@+id/locationInput"
-            style="@style/EventInput"
+            style="@style/FormInput"
             android:hint="@string/location_hint"
+            android:drawableStart="@drawable/ic_location" android:drawablePadding="10dp"
             android:inputType="textCapSentences" />
         <TextView
-            style="@style/FieldLabel"
+            style="@style/FormLabel"
             android:labelFor="@id/organiserInput"
-            android:text="@string/organiser" />
+            android:text="@string/form_organiser" />
         <EditText
             android:id="@+id/organiserInput"
-            style="@style/EventInput"
+            style="@style/FormInput"
             android:hint="@string/organiser_hint"
+            android:drawableStart="@drawable/ic_person" android:drawablePadding="10dp"
             android:inputType="textCapSentences" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginEnd="6dp">
+                <TextView style="@style/FormLabel" android:text="@string/form_type" android:labelFor="@id/typeSpinner" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="10dp" android:background="@drawable/input_background">
+                    <Spinner android:id="@+id/typeSpinner" android:layout_width="match_parent" android:layout_height="match_parent" android:entries="@array/event_types" android:spinnerMode="dropdown" android:paddingHorizontal="8dp" />
+                </FrameLayout>
+            </LinearLayout>
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:layout_marginStart="6dp">
+                <TextView style="@style/FormLabel" android:text="@string/form_status" android:labelFor="@id/statusSpinner" />
+                <FrameLayout android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginTop="10dp" android:background="@drawable/input_background">
+                    <Spinner android:id="@+id/statusSpinner" android:layout_width="match_parent" android:layout_height="match_parent" android:entries="@array/event_statuses" android:spinnerMode="dropdown" android:paddingHorizontal="8dp" />
+                </FrameLayout>
+            </LinearLayout>
+        </LinearLayout>
+        </LinearLayout>
+        <TextView style="@style/FormSectionTitle" android:text="@string/more_details" android:layout_marginTop="24dp" />
+        <TextView style="@style/EventDetail" android:text="@string/more_details_help" android:layout_marginBottom="16dp" />
+        <LinearLayout style="@style/FormCard">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView style="@style/FormSectionTitle" android:layout_width="0dp" android:layout_weight="1" android:text="@string/cover_image" android:textSize="14sp" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/optional_label" android:textColor="@color/muted" android:textSize="12sp" />
+            </LinearLayout>
+            <FrameLayout android:layout_width="match_parent" android:layout_height="164dp" android:layout_marginTop="12dp" android:background="@drawable/photo_upload_background" android:clipToOutline="true">
+                <LinearLayout android:id="@+id/coverPlaceholder" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical" android:padding="16dp" android:importantForAccessibility="noHideDescendants">
+                    <ImageView android:layout_width="40dp" android:layout_height="40dp" android:src="@drawable/ic_camera" />
+                    <TextView style="@style/FormSectionTitle" android:layout_width="wrap_content" android:layout_marginTop="12dp" android:textSize="14sp" android:text="@string/add_cover_photo" />
+                    <TextView style="@style/EventDetail" android:gravity="center" android:textSize="12sp" android:text="@string/photo_help" />
+                </LinearLayout>
+                <ImageView android:id="@+id/coverPreview" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:visibility="gone" android:contentDescription="@string/event_cover_description" />
+                <View android:id="@+id/pickCoverButton" android:layout_width="match_parent" android:layout_height="match_parent" android:background="?attr/selectableItemBackground" android:clickable="true" android:focusable="true" android:contentDescription="@string/add_cover_photo" />
+                <ImageButton android:id="@+id/removeCoverButton" android:layout_width="48dp" android:layout_height="48dp" android:layout_gravity="top|end" android:src="@drawable/ic_close" android:background="@drawable/photo_remove_background" android:contentDescription="@string/remove_photo" android:visibility="gone" android:padding="14dp" />
+            </FrameLayout>
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="20dp" android:gravity="center_vertical" android:orientation="horizontal">
+                <TextView style="@style/FormSectionTitle" android:layout_width="0dp" android:layout_weight="1" android:text="@string/event_gallery" android:textSize="14sp" />
+                <TextView android:id="@+id/galleryCount" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/muted" android:textSize="12sp" />
+            </LinearLayout>
+            <GridLayout android:id="@+id/galleryGrid" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10dp" android:columnCount="3" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/addGalleryButton" style="@style/Widget.Material3.Button.OutlinedButton" android:layout_width="96dp" android:layout_height="96dp" android:text="@string/add_photos" android:textSize="12sp" android:paddingHorizontal="4dp" app:icon="@drawable/ic_add_photo" app:iconGravity="textTop" app:backgroundTint="#F8FAFD" app:cornerRadius="10dp" />
+            <TextView style="@style/EventDetail" android:textSize="12sp" android:text="@string/gallery_help" />
+            <ProgressBar android:id="@+id/photoProgress" android:layout_width="32dp" android:layout_height="32dp" android:layout_gravity="center" android:contentDescription="@string/photo_busy" android:visibility="gone" />
         <TextView
-            style="@style/FieldLabel"
-            android:labelFor="@id/typeSpinner"
-            android:text="@string/event_type" />
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/input_background">
-        <Spinner
-            android:id="@+id/typeSpinner"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:entries="@array/event_types"
-            android:paddingHorizontal="12dp"
-            android:spinnerMode="dropdown" />
-        </FrameLayout>
-        <TextView
-            style="@style/FieldLabel"
-            android:labelFor="@id/statusSpinner"
-            android:text="@string/event_status" />
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="10dp"
-            android:background="@drawable/input_background">
-            <Spinner
-                android:id="@+id/statusSpinner"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:entries="@array/event_statuses"
-                android:paddingHorizontal="12dp"
-                android:spinnerMode="dropdown" />
-        </FrameLayout>
-        <TextView
-            style="@style/FieldLabel"
+            style="@style/FormLabel"
             android:labelFor="@id/descriptionInput"
             android:text="@string/description" />
         <EditText
             android:id="@+id/descriptionInput"
-            style="@style/EventInput"
+            style="@style/FormInput"
             android:hint="@string/description"
             android:inputType="textMultiLine|textCapSentences"
             android:singleLine="false"
@@ -117,23 +124,24 @@
             android:paddingTop="10dp"
             android:layout_height="112dp" />
         <TextView
-            style="@style/FieldLabel"
+            style="@style/FormLabel"
             android:labelFor="@id/emailInput"
             android:text="@string/contact_email" />
         <EditText
             android:id="@+id/emailInput"
-            style="@style/EventInput"
+            style="@style/FormInput"
             android:hint="@string/contact_email"
             android:inputType="textEmailAddress" />
         <TextView
-            style="@style/FieldLabel"
+            style="@style/FormLabel"
             android:labelFor="@id/phoneInput"
             android:text="@string/contact_phone" />
         <EditText
             android:id="@+id/phoneInput"
-            style="@style/EventInput"
+            style="@style/FormInput"
             android:hint="@string/contact_phone"
             android:inputType="phone" />
+        </LinearLayout>
         <com.google.android.material.button.MaterialButton
             android:id="@+id/submitButton"
             android:layout_width="match_parent"

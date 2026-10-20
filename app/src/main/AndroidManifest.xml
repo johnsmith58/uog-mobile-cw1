@@ -15,6 +15,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.Uoglogbook" >
+        <activity android:name=".PhotoViewerActivity" android:exported="false" />
         <activity android:name=".EventDetailActivity" android:exported="false" />
         <activity android:name=".AddSessionActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
         <activity

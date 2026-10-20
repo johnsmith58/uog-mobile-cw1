@@ -97,6 +97,12 @@ object CloudSync {
                         put("updated_at", uploadTimestamp(event.updatedAt))
                         put("deleted_at", uploadTimestamp(event.deletedAt))
                         put("sessions", sessions)
+                        if (event.deletedAt == null) {
+                            put("cover_image", if (event.coverImage.isEmpty()) JSONObject.NULL else EventPhotos.upload(context, event.coverImage))
+                            put("gallery_images", JSONArray().apply {
+                                event.galleryImages.forEach { put(EventPhotos.upload(context, it)) }
+                            })
+                        }
                     })
                 }
                 sqlite.setTransactionSuccessful()

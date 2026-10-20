@@ -13,6 +13,15 @@ import android.widget.Toast
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Spinner
+import android.widget.ImageView
+import android.widget.ImageButton
+import android.widget.TextView
+import android.widget.FrameLayout
+import android.widget.GridLayout
+import android.view.View
+import androidx.lifecycle.ViewModelProvider
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -22,6 +31,20 @@ import java.time.format.DateTimeParseException
 
 class AddEventActivity : AppCompatActivity() {
     private lateinit var database: EventDatabase
+    private lateinit var photos: EventPhotosViewModel
+    private lateinit var galleryAddButton: Button
+    private val pickCover = registerForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { photos.select(listOf(it), isCover = true) }
+    }
+    private val pickGallery = registerForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(8)) { uris ->
+        photos.select(uris, isCover = false)
+    }
+    private val pickCoverFile = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let { photos.select(listOf(it), isCover = true) }
+    }
+    private val pickGalleryFiles = registerForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        photos.select(uris, isCover = false)
+    }
     private val dateFormat = DateTimeFormatter.ofPattern("dd/MM/uuuu", Locale.ROOT)
         .withResolverStyle(ResolverStyle.STRICT)
 
@@ -57,6 +80,14 @@ class AddEventActivity : AppCompatActivity() {
 
         database = EventDatabase(this)
         val eventId = intent.getLongExtra("event_id", 0)
+        photos = ViewModelProvider(this)[EventPhotosViewModel::class.java]
+        if (!photos.initialized) {
+            val original = if (eventId != 0L) database.getById(eventId) else null
+            photos.cover.value = savedInstanceState?.getString("cover_photo") ?: original?.coverImage.orEmpty()
+            photos.gallery.value = savedInstanceState?.getStringArrayList("gallery_photos") ?: original?.galleryImages.orEmpty()
+            photos.initialized = true
+        }
+        setupPhotos()
 
         if (eventId != 0L) {
             supportActionBar?.setTitle(R.string.edit_event)
@@ -124,7 +155,8 @@ class AddEventActivity : AppCompatActivity() {
                 name.text.toString().trim(), parsedDate!!,
                 location.text.toString().trim(), organiser.text.toString().trim(),
                 type.selectedItem.toString(), status.selectedItem.toString(), eventId,
-                description.text.toString().trim(), emailText, phoneText
+                description.text.toString().trim(), emailText, phoneText,
+                coverImage = photos.cover.value.orEmpty(), galleryImages = photos.gallery.value.orEmpty()
             )
             try {
                 if (database.hasDuplicate(event)) {
@@ -164,6 +196,115 @@ class AddEventActivity : AppCompatActivity() {
                     }
                 }.show()
         }
+    }
+
+    private fun choosePhotoSource(isCover: Boolean) {
+        AlertDialog.Builder(this)
+            .setTitle(R.string.choose_image_source)
+            .setItems(arrayOf(getString(R.string.image_source_photos), getString(R.string.image_source_files))) { _, choice ->
+                if (choice == 0) {
+                    val request = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                    if (isCover) pickCover.launch(request) else pickGallery.launch(request)
+                } else {
+                    val types = arrayOf("image/jpeg", "image/png", "image/webp")
+                    if (isCover) pickCoverFile.launch(types) else pickGalleryFiles.launch(types)
+                }
+            }
+            .show()
+    }
+
+    private fun setupPhotos() {
+        galleryAddButton = findViewById(R.id.addGalleryButton)
+        findViewById<View>(R.id.pickCoverButton).setOnClickListener {
+            choosePhotoSource(isCover = true)
+        }
+        findViewById<View>(R.id.removeCoverButton).setOnClickListener { photos.cover.value = "" }
+        galleryAddButton.setOnClickListener {
+            choosePhotoSource(isCover = false)
+        }
+        photos.cover.observe(this) { name ->
+            val selected = name.isNotEmpty()
+            EventPhotos.show(findViewById(R.id.coverPreview), name)
+            findViewById<View>(R.id.coverPreview).visibility = if (selected) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.coverPlaceholder).visibility = if (selected) View.GONE else View.VISIBLE
+            findViewById<View>(R.id.removeCoverButton).visibility = if (selected) View.VISIBLE else View.GONE
+        }
+        photos.gallery.observe(this) { names ->
+            val grid = findViewById<GridLayout>(R.id.galleryGrid)
+            (galleryAddButton.parent as? android.view.ViewGroup)?.removeView(galleryAddButton)
+            grid.removeAllViews()
+            findViewById<TextView>(R.id.galleryCount).text = getString(R.string.gallery_count, names.size)
+            names.forEachIndexed { index, name ->
+                val tile = FrameLayout(this)
+                grid.addView(tile, GridLayout.LayoutParams().apply {
+                    width = 0; height = dp(96)
+                    columnSpec = GridLayout.spec(index % 3, 1f)
+                    rowSpec = GridLayout.spec(index / 3)
+                    setMargins(dp(3), dp(3), dp(3), dp(3))
+                })
+                val image = ImageView(this).apply {
+                    scaleType = ImageView.ScaleType.CENTER_CROP
+                    background = getDrawable(R.drawable.input_background)
+                    clipToOutline = true
+                    contentDescription = getString(R.string.gallery_photo_description, index + 1)
+                }
+                tile.addView(image, FrameLayout.LayoutParams(-1, -1))
+                EventPhotos.show(image, name)
+                val remove = ImageButton(this).apply {
+                    setImageResource(R.drawable.ic_close)
+                    background = getDrawable(R.drawable.photo_remove_background)
+                    setPadding(dp(12), dp(12), dp(12), dp(12))
+                    contentDescription = getString(R.string.remove_photo)
+                    setOnClickListener { photos.gallery.value = photos.gallery.value.orEmpty().filter { it != name } }
+                }
+                tile.addView(remove, FrameLayout.LayoutParams(dp(48), dp(48), android.view.Gravity.TOP or android.view.Gravity.END))
+            }
+            if (names.size < 8) {
+                grid.addView(galleryAddButton, GridLayout.LayoutParams().apply {
+                    width = 0; height = dp(96)
+                    columnSpec = GridLayout.spec(names.size % 3, 1f)
+                    rowSpec = GridLayout.spec(names.size / 3)
+                    setMargins(dp(3), dp(3), dp(3), dp(3))
+                })
+            }
+            val tileCount = names.size + if (names.size < 8) 1 else 0
+            if (tileCount % 3 != 0) {
+                for (column in tileCount % 3 until 3) {
+                    grid.addView(android.widget.Space(this), GridLayout.LayoutParams().apply {
+                        width = 0; height = 0
+                        columnSpec = GridLayout.spec(column, 1f)
+                        rowSpec = GridLayout.spec(tileCount / 3)
+                    })
+                }
+            }
+            updatePhotoButtons()
+        }
+        photos.busy.observe(this) { busy ->
+            findViewById<View>(R.id.photoProgress).visibility = if (busy) View.VISIBLE else View.GONE
+            findViewById<View>(R.id.submitButton).isEnabled = !busy
+            updatePhotoButtons()
+        }
+        photos.error.observe(this) { error ->
+            if (error) {
+                Toast.makeText(this, R.string.photo_error, Toast.LENGTH_LONG).show()
+                photos.error.value = false
+            }
+        }
+    }
+
+    private fun updatePhotoButtons() {
+        val ready = photos.busy.value != true
+        findViewById<View>(R.id.pickCoverButton).isEnabled = ready
+        findViewById<View>(R.id.removeCoverButton).isEnabled = ready
+        galleryAddButton.isEnabled = ready && photos.gallery.value.orEmpty().size < 8
+    }
+
+    private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString("cover_photo", photos.cover.value)
+        outState.putStringArrayList("gallery_photos", ArrayList(photos.gallery.value.orEmpty()))
+        super.onSaveInstanceState(outState)
     }
 
     override fun onSupportNavigateUp(): Boolean {

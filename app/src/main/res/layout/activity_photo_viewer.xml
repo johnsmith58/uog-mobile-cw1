@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/photoViewerRoot"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="#101318">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="56dp"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="8dp">
+        <ImageButton android:id="@+id/closePhotoViewer" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/ic_close"
+            android:padding="12dp" android:contentDescription="@string/close_photo_viewer" />
+        <TextView android:id="@+id/photoPosition" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF"
+            android:textSize="16sp" android:accessibilityLiveRegion="polite" />
+        <Space android:layout_width="48dp" android:layout_height="1dp" />
+    </LinearLayout>
+    <ImageView android:id="@+id/fullSizePhoto" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:scaleType="fitCenter"
+        android:contentDescription="@string/event_cover_description" />
+    <LinearLayout android:id="@+id/photoNavigation" android:layout_width="match_parent" android:layout_height="64dp"
+        android:orientation="horizontal" android:gravity="center_vertical" android:paddingHorizontal="12dp">
+        <Button android:id="@+id/previousPhoto" android:layout_width="0dp" android:layout_height="48dp"
+            android:layout_weight="1" android:text="@string/previous_photo" />
+        <Button android:id="@+id/nextPhoto" android:layout_width="0dp" android:layout_height="48dp"
+            android:layout_weight="1" android:layout_marginStart="12dp" android:text="@string/next_photo" />
+    </LinearLayout>
+</LinearLayout>

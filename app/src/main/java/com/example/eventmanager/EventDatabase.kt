@@ -7,9 +7,10 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.time.LocalDate
 import java.time.Instant
+import org.json.JSONArray
 
 class EventDatabase(private val context: Context, name: String = "events.db") :
-    SQLiteOpenHelper(context, name, null, 4) {
+    SQLiteOpenHelper(context, name, null, 5) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""
@@ -26,7 +27,9 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
                 contact_phone TEXT NOT NULL DEFAULT '',
                 created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
                 updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
-                deleted_at TEXT
+                deleted_at TEXT,
+                cover_image TEXT NOT NULL DEFAULT '',
+                gallery_images TEXT NOT NULL DEFAULT '[]'
             )
         """.trimIndent())
         createSessions(db)
@@ -68,6 +71,10 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
                 db.execSQL("UPDATE $table SET created_at = ?, updated_at = ?", arrayOf(now, now))
             }
         }
+        if (oldVersion < 5) {
+            db.execSQL("ALTER TABLE events ADD COLUMN cover_image TEXT NOT NULL DEFAULT ''")
+            db.execSQL("ALTER TABLE events ADD COLUMN gallery_images TEXT NOT NULL DEFAULT '[]'")
+        }
     }
 
     // ContentValues and selection arguments safely handle user-entered text.
@@ -88,6 +95,8 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
                 put("description", event.description)
                 put("contact_email", event.contactEmail)
                 put("contact_phone", event.contactPhone)
+                put("cover_image", event.coverImage)
+                put("gallery_images", JSONArray(event.galleryImages).toString())
                 put("updated_at", Instant.now().toString())
                 if (event.id == 0L) put("created_at", getAsString("updated_at"))
             }
@@ -215,7 +224,10 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
             text("organiser"), text("type"), text("status"),
             cursor.getLong(cursor.getColumnIndexOrThrow("id")),
             text("description"), text("contact_email"), text("contact_phone"),
-            text("created_at"), text("updated_at"), cursor.getString(cursor.getColumnIndexOrThrow("deleted_at"))
+            text("created_at"), text("updated_at"), cursor.getString(cursor.getColumnIndexOrThrow("deleted_at")),
+            text("cover_image"), JSONArray(text("gallery_images")).let { images ->
+                List(images.length()) { images.getString(it) }
+            }
         )
     }
 }

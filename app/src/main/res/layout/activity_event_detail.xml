@@ -24,6 +24,7 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="20dp">
+            <ImageView android:id="@+id/detailCoverImage" android:layout_width="match_parent" android:layout_height="200dp" android:layout_marginBottom="16dp" android:scaleType="centerCrop" android:background="@drawable/input_background" android:clipToOutline="true" android:contentDescription="@string/event_cover_description" android:visibility="gone" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -85,6 +86,10 @@
                     android:drawableStart="@drawable/ic_phone"
                     android:drawablePadding="10dp" />
             </LinearLayout>
+            <TextView android:id="@+id/detailGalleryTitle" style="@style/FieldLabel" android:text="@string/event_gallery" android:visibility="gone" />
+            <HorizontalScrollView android:id="@+id/detailGalleryScroll" android:layout_width="match_parent" android:layout_height="132dp" android:layout_marginTop="12dp" android:visibility="gone">
+                <LinearLayout android:id="@+id/detailGallery" android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="horizontal" />
+            </HorizontalScrollView>
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

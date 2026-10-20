@@ -16,5 +16,7 @@ data class Event(
     val contactPhone: String = "",
     val createdAt: String? = null,
     val updatedAt: String? = null,
-    val deletedAt: String? = null
+    val deletedAt: String? = null,
+    val coverImage: String = "",
+    val galleryImages: List<String> = emptyList()
 )
