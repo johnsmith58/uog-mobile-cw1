@@ -147,14 +147,13 @@
     <string name="email_value">Email\n%1$s</string>
     <string name="phone_value">Phone\n%1$s</string>
     <!-- Android emulator address for the PHP server running on this computer. -->
-    <string name="cloud_api_base_url" translatable="false">http://10.0.2.2:8000</string>
+    <string name="cloud_api_base_url" translatable="false">http://192.168.100.100:8000</string>
     <string name="cloud_sync">Upload all events to cloud</string>
     <string name="cloud_sync_title">Upload all events?</string>
-    <string name="cloud_sync_confirm">Upload all events and sessions from this phone? This replaces the server data. After a successful upload, local changes will sync automatically while the app is running.</string>
+    <string name="cloud_sync_confirm">Upload all events and sessions from this phone? This replaces the server data.</string>
     <string name="cloud_upload">Upload all</string>
     <string name="cloud_no_internet">No internet connection. Your data is safe on this phone. Try again when connected.</string>
-    <string name="cloud_sync_success">All events and sessions uploaded. Automatic sync is enabled.</string>
-    <string name="cloud_sync_failed">Could not sync. Check your connection and PHP server, then try again. Local data was kept.</string>
-    <string name="sync_label">Sync</string>
+    <string name="cloud_sync_success">All events and sessions uploaded.</string>
+    <string name="cloud_sync_failed">Could not upload. Check your connection and PHP server, then try again. Local data was kept.</string>
     <string name="cloud_uploading">Uploading…</string>
 </resources>

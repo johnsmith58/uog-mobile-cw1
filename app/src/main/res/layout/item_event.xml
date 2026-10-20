@@ -69,10 +69,6 @@
             style="@style/EventDetail"
             android:maxLines="2"
             android:ellipsize="end" />
-        <TextView
-            android:id="@+id/eventSessionCount"
-            style="@style/EventDetail"
-            android:textColor="#345BFF" />
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
@@ -85,27 +81,53 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal"
-            android:gravity="top">
-        <TextView
-            android:id="@+id/eventLocation"
-            android:drawableStart="@drawable/ic_location"
-            android:drawablePadding="6dp"
-            style="@style/EventDetail"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:maxLines="2"
-            android:ellipsize="end" />
-        <TextView
-            android:id="@+id/eventOrganiser"
-            android:layout_marginStart="8dp"
-            android:drawableStart="@drawable/ic_person"
-            android:drawablePadding="6dp"
-            style="@style/EventDetail"
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:maxLines="2"
-            android:ellipsize="end" />
+            android:gravity="center_vertical">
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:layout_marginEnd="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/eventLocation"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxWidth="120dp"
+                    android:drawableStart="@drawable/ic_location"
+                    android:drawablePadding="4dp"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+                <TextView
+                    android:id="@+id/eventOrganiser"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="10dp"
+                    android:drawableStart="@drawable/ic_person"
+                    android:drawablePadding="4dp"
+                    android:textColor="@color/muted"
+                    android:textSize="12sp"
+                    android:maxLines="1"
+                    android:ellipsize="end" />
+            </LinearLayout>
+            <TextView
+                android:id="@+id/eventSessionCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/session_count_background"
+                android:drawableStart="@drawable/ic_microphone"
+                android:drawablePadding="5dp"
+                android:gravity="center_vertical"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="5dp"
+                android:textColor="@color/muted"
+                android:textSize="12sp"
+                android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

@@ -6,9 +6,10 @@ import android.database.Cursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.time.LocalDate
+import java.time.Instant
 
 class EventDatabase(private val context: Context, name: String = "events.db") :
-    SQLiteOpenHelper(context, name, null, 3) {
+    SQLiteOpenHelper(context, name, null, 4) {
 
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("""
@@ -22,7 +23,10 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
                 status TEXT NOT NULL,
                 description TEXT NOT NULL DEFAULT '',
                 contact_email TEXT NOT NULL DEFAULT '',
-                contact_phone TEXT NOT NULL DEFAULT ''
+                contact_phone TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+                deleted_at TEXT
             )
         """.trimIndent())
         createSessions(db)
@@ -38,7 +42,10 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
             event_id INTEGER NOT NULL REFERENCES events(id) ON DELETE CASCADE,
             name TEXT NOT NULL, time TEXT NOT NULL, type TEXT NOT NULL,
             speaker TEXT NOT NULL DEFAULT '', room TEXT NOT NULL DEFAULT '',
-            description TEXT NOT NULL DEFAULT '')""")
+            description TEXT NOT NULL DEFAULT '',
+            created_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            updated_at TEXT NOT NULL DEFAULT (strftime('%Y-%m-%dT%H:%M:%fZ', 'now')),
+            deleted_at TEXT)""")
         db.execSQL("CREATE INDEX sessions_event_id ON sessions(event_id)")
     }
 
@@ -50,6 +57,17 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
             }
         }
         if (oldVersion < 3) createSessions(db)
+        if (oldVersion < 4) {
+            // SQLite cannot add a column with a dynamic default to a populated table.
+            // Existing rows receive the migration time; their original times are unknown.
+            val now = Instant.now().toString()
+            for (table in if (oldVersion < 3) listOf("events") else listOf("events", "sessions")) {
+                db.execSQL("ALTER TABLE $table ADD COLUMN created_at TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE $table ADD COLUMN updated_at TEXT NOT NULL DEFAULT ''")
+                db.execSQL("ALTER TABLE $table ADD COLUMN deleted_at TEXT")
+                db.execSQL("UPDATE $table SET created_at = ?, updated_at = ?", arrayOf(now, now))
+            }
+        }
     }
 
     // ContentValues and selection arguments safely handle user-entered text.
@@ -57,7 +75,6 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
         val db = writableDatabase
         // Keep the duplicate check and write together so another save cannot slip between them.
         db.beginTransaction()
-        var saved = false
 
         try {
             if (hasDuplicate(event)) return false
@@ -71,56 +88,71 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
                 put("description", event.description)
                 put("contact_email", event.contactEmail)
                 put("contact_phone", event.contactPhone)
+                put("updated_at", Instant.now().toString())
+                if (event.id == 0L) put("created_at", getAsString("updated_at"))
             }
 
-            saved = if (event.id == 0L) {
+            val saved = if (event.id == 0L) {
                 writableDatabase.insertOrThrow("events", null, values) != -1L
             } else {
-                db.update("events", values, "id = ?", arrayOf(event.id.toString())) == 1
+                db.update("events", values, "id = ? AND deleted_at IS NULL", arrayOf(event.id.toString())) == 1
             }
 
             db.setTransactionSuccessful()
             return saved
         } finally {
             db.endTransaction()
-            if (saved) queueCloudSync()
         }
     }
 
     fun hasDuplicate(event: Event): Boolean =
         readableDatabase.rawQuery(
-            "SELECT 1 FROM events WHERE lower(trim(name)) = lower(trim(?)) AND date = ? AND id != ? LIMIT 1",
+            "SELECT 1 FROM events WHERE deleted_at IS NULL AND lower(trim(name)) = lower(trim(?)) AND date = ? AND id != ? LIMIT 1",
             arrayOf(event.name, event.date.toString(), event.id.toString())
         ).use { it.moveToFirst() }
 
-    fun getAll(): List<Event> {
+    fun getAll(includeDeleted: Boolean = false): List<Event> {
         val events = mutableListOf<Event>()
 
-        readableDatabase.rawQuery("SELECT * FROM events ORDER BY id DESC", null).use { cursor ->
+        readableDatabase.rawQuery("SELECT * FROM events ${if (includeDeleted) "" else "WHERE deleted_at IS NULL"} ORDER BY id DESC", null).use { cursor ->
             while (cursor.moveToNext()) events.add(readEvent(cursor))
         }
         return events
     }
 
     fun getById(id: Long): Event? {
-        readableDatabase.rawQuery("SELECT * FROM events WHERE id = ?", arrayOf(id.toString())).use {
+        readableDatabase.rawQuery("SELECT * FROM events WHERE id = ? AND deleted_at IS NULL", arrayOf(id.toString())).use {
             return if (it.moveToFirst()) readEvent(it) else null
         }
     }
 
     fun delete(id: Long): Boolean {
-        val deleted = writableDatabase.delete("events", "id = ?", arrayOf(id.toString())) == 1
-        if (deleted) queueCloudSync()
-        return deleted
+        val db = writableDatabase
+        db.beginTransaction()
+        try {
+            val values = deletionValues()
+            if (db.update("events", values, "id = ? AND deleted_at IS NULL", arrayOf(id.toString())) != 1) return false
+            // Soft-delete active children atomically, preserving earlier deletion times.
+            db.update("sessions", values, "event_id = ? AND deleted_at IS NULL", arrayOf(id.toString()))
+            db.setTransactionSuccessful()
+            return true
+        } finally {
+            db.endTransaction()
+        }
     }
 
+    private fun deletionValues() = ContentValues().apply {
+        val now = Instant.now().toString()
+        put("deleted_at", now)
+        put("updated_at", now)
+    }
 
     // Empty filters match everything. instr finds partial text; lower ignores letter case.
     // Question marks pass user input safely as values rather than SQL commands.
     fun searchEvents(query: String = "", date: LocalDate? = null, organiser: String = ""): List<Event> {
         val result = mutableListOf<Event>()
 
-        readableDatabase.rawQuery("""SELECT * FROM events WHERE
+        readableDatabase.rawQuery("""SELECT * FROM events WHERE deleted_at IS NULL AND
             (instr(lower(name), lower(?)) > 0 OR instr(lower(description), lower(?)) > 0)
             AND (? = '' OR date = ?) AND instr(lower(organiser), lower(?)) > 0
             ORDER BY date, id""", arrayOf(query, query, date?.toString() ?: "", date?.toString() ?: "", organiser)).use {
@@ -131,49 +163,48 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
     }
 
     fun sessionCount(eventId: Long): Int = readableDatabase.rawQuery(
-        "SELECT count(*) FROM sessions WHERE event_id = ?", arrayOf(eventId.toString())
+        "SELECT count(*) FROM sessions WHERE event_id = ? AND deleted_at IS NULL", arrayOf(eventId.toString())
     ).use { it.moveToFirst(); it.getInt(0) }
 
     // event_id keeps each search limited to the sessions of one selected event.
-    fun getSessions(eventId: Long, query: String = ""): List<EventSession> {
+    fun getSessions(eventId: Long, query: String = "", includeDeleted: Boolean = false): List<EventSession> {
         val result = mutableListOf<EventSession>()
 
         readableDatabase.rawQuery("""SELECT * FROM sessions WHERE event_id = ?
+            ${if (includeDeleted) "" else "AND deleted_at IS NULL"}
             AND (instr(lower(name), lower(?)) > 0 OR instr(lower(description), lower(?)) > 0)
             ORDER BY time, id""", arrayOf(eventId.toString(), query, query)).use { c ->
             fun text(column: String) = c.getString(c.getColumnIndexOrThrow(column))
             while (c.moveToNext()) result.add(EventSession(
                 c.getLong(c.getColumnIndexOrThrow("id")), eventId, text("name"), text("time"),
-                text("type"), text("speaker"), text("room"), text("description")))
+                text("type"), text("speaker"), text("room"), text("description"),
+                text("created_at"), text("updated_at"), c.getString(c.getColumnIndexOrThrow("deleted_at"))))
         }
 
         return result
     }
 
     fun saveSession(session: EventSession): Boolean {
+        // Deleted events cannot receive new or edited sessions.
+        if (getById(session.eventId) == null) return false
         val values = ContentValues().apply {
+            put("updated_at", Instant.now().toString())
+            if (session.id == 0L) put("created_at", getAsString("updated_at"))
             put("event_id", session.eventId); put("name", session.name); put("time", session.time)
             put("type", session.type); put("speaker", session.speaker); put("room", session.room)
             put("description", session.description)
         }
 
         val saved = if (session.id == 0L) writableDatabase.insertOrThrow("sessions", null, values) > 0
-        else writableDatabase.update("sessions", values, "id = ? AND event_id = ?",
+        else writableDatabase.update("sessions", values, "id = ? AND event_id = ? AND deleted_at IS NULL",
             arrayOf(session.id.toString(), session.eventId.toString())) == 1
-        if (saved) queueCloudSync()
         return saved
     }
 
     fun deleteSession(id: Long, eventId: Long): Boolean {
-        val deleted = writableDatabase.delete("sessions", "id = ? AND event_id = ?",
+        val deleted = writableDatabase.update("sessions", deletionValues(), "id = ? AND event_id = ? AND deleted_at IS NULL",
             arrayOf(id.toString(), eventId.toString())) == 1
-        if (deleted) queueCloudSync()
         return deleted
-    }
-
-    private fun queueCloudSync() {
-        // Test databases must never trigger uploads of the real app database.
-        if (databaseName == "events.db") CloudSync.syncChanges(context)
     }
 
     private fun readEvent(cursor: Cursor): Event {
@@ -183,7 +214,8 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
             text("name"), LocalDate.parse(text("date")), text("location"),
             text("organiser"), text("type"), text("status"),
             cursor.getLong(cursor.getColumnIndexOrThrow("id")),
-            text("description"), text("contact_email"), text("contact_phone")
+            text("description"), text("contact_email"), text("contact_phone"),
+            text("created_at"), text("updated_at"), cursor.getString(cursor.getColumnIndexOrThrow("deleted_at"))
         )
     }
 }

@@ -15,56 +15,20 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class CloudSyncTest {
-    @Test fun requestsUsePhpMethodsAndJson() {
-        fakeServer(listOf(200, 200, 200, 200)) { api, requests ->
-            api.checkConnection()
-            api.uploadAll(snapshot(event(2, "Original")))
-            assertTrue(api.updateEvent(event(2, "Changed")))
-            api.deleteEvent(2)
-            assertEquals("GET /retrieve.php HTTP/1.1", requests[0].first)
-            assertEquals("POST /upload.php HTTP/1.1", requests[1].first)
-            assertEquals("PUT /update.php?id=2 HTTP/1.1", requests[2].first)
-            assertEquals("DELETE /delete.php?id=2 HTTP/1.1", requests[3].first)
-            assertEquals("Original", JSONObject(requests[1].second).getJSONArray("events").getJSONObject(0).getString("name"))
-            assertEquals("Changed", JSONObject(requests[2].second).getString("name"))
-        }
-    }
-
-    @Test fun changedSessionsUpdateTheirEventAndDeletedEventsAreRemoved() {
-        val oldEvent = event(2, "Original")
-        val changed = event(2, "Original").put("sessions", JSONArray().put(
-            JSONObject().put("id", 5).put("name", "New session")))
-        fakeServer(listOf(200, 200)) { api, requests ->
-            CloudSync.synchroniseChanges(api, snapshot(oldEvent, event(3, "Deleted")), snapshot(changed))
-            assertTrue(requests[0].first.startsWith("PUT /update.php?id=2 "))
-            assertEquals("New session", JSONObject(requests[0].second).getJSONArray("sessions").getJSONObject(0).getString("name"))
-            assertTrue(requests[1].first.startsWith("DELETE /delete.php?id=3 "))
-        }
-    }
-
-    @Test fun newEventsUseBulkUpload() {
+    @Test fun uploadUsesPostAndJson() {
         fakeServer(listOf(200)) { api, requests ->
-            CloudSync.synchroniseChanges(api, snapshot(event(2, "Original")), snapshot(event(2, "Original"), event(4, "New")))
-            assertTrue(requests.single().first.startsWith("POST /upload.php "))
-            assertEquals(2, JSONObject(requests.single().second).getJSONArray("events").length())
+            api.uploadAll(snapshot(event(2, "Original")))
+            assertEquals("POST /upload.php HTTP/1.1", requests.single().first)
+            assertEquals("Original", JSONObject(requests.single().second).getJSONArray("events").getJSONObject(0).getString("name"))
         }
     }
 
-    @Test fun missingUpdateFallsBackToBulkUpload() {
-        fakeServer(listOf(404, 200)) { api, requests ->
-            CloudSync.synchroniseChanges(api, snapshot(event(2, "Original")), snapshot(event(2, "Changed")))
-            assertTrue(requests[0].first.startsWith("PUT "))
-            assertTrue(requests[1].first.startsWith("POST /upload.php "))
-        }
-    }
-
-    @Test fun serverErrorsDoNotCountAsSuccessAndDeleteCanBeRetried() {
-        fakeServer(listOf(500, 404)) { api, _ ->
+    @Test fun serverErrorsDoNotCountAsSuccess() {
+        fakeServer(listOf(500)) { api, _ ->
             try {
                 api.uploadAll(snapshot(event(2, "Original")))
                 fail("HTTP 500 must fail the upload")
             } catch (expected: IOException) { }
-            api.deleteEvent(2)
         }
     }
 
@@ -83,6 +47,49 @@ class CloudSyncTest {
             assertEquals("+95 9123456789", event.getString("contact_phone"))
             assertEquals("Details", event.getString("description"))
             assertEquals("Opening", event.getJSONArray("sessions").getJSONObject(0).getString("name"))
+        } finally { context.deleteDatabase(name) }
+    }
+
+    @Test fun uploadSnapshotKeepsDeletedRecordsAndTimestamps() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "deleted-snapshot-${System.nanoTime()}.db"
+        try {
+            EventDatabase(context, name).use { db ->
+                db.save(Event("Deleted", LocalDate.of(2028, 5, 18), "Hall", "Union", "Social"))
+                val id = db.getAll().single().id
+                db.saveSession(EventSession(eventId = id, name = "Deleted session", time = "09:00", type = "Keynote"))
+                db.delete(id)
+            }
+            val event = CloudSync.createSnapshot(context, name).getJSONArray("events").getJSONObject(0)
+            val session = event.getJSONArray("sessions").getJSONObject(0)
+            for (record in listOf(event, session)) {
+                assertFalse(record.isNull("created_at"))
+                assertFalse(record.isNull("updated_at"))
+                assertFalse(record.isNull("deleted_at"))
+                assertEquals(record.getString("deleted_at"), record.getString("updated_at"))
+            }
+        } finally { context.deleteDatabase(name) }
+    }
+
+    @Test fun uploadFormatsTimestampsForMysqlAndPreservesNullDeletion() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val name = "mysql-timestamps-${System.nanoTime()}.db"
+        try {
+            EventDatabase(context, name).use { db ->
+                db.save(Event("Timestamp", LocalDate.of(2028, 5, 18), "Hall", "Union", "Social"))
+                db.saveSession(EventSession(eventId = db.getAll().single().id, name = "Session", time = "09:00", type = "Keynote"))
+                for (table in listOf("events", "sessions")) {
+                    db.writableDatabase.execSQL("UPDATE $table SET created_at = ?, updated_at = ?",
+                        arrayOf("2026-10-20T13:00:00.123456789Z", "2026-10-20T14:01:02Z"))
+                }
+            }
+            val event = CloudSync.createSnapshot(context, name).getJSONArray("events").getJSONObject(0)
+            for (record in listOf(event, event.getJSONArray("sessions").getJSONObject(0))) {
+                assertEquals("2026-10-20 13:00:00", record.getString("created_at"))
+                assertEquals("2026-10-20 14:01:02", record.getString("updated_at"))
+                assertTrue(record.has("deleted_at"))
+                assertTrue(record.isNull("deleted_at"))
+            }
         } finally { context.deleteDatabase(name) }
     }
 

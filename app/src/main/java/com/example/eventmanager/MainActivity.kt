@@ -1,10 +1,6 @@
 package com.example.eventmanager
 
 import android.content.Intent
-import android.content.Context
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
 import androidx.appcompat.app.AlertDialog
 import androidx.lifecycle.ViewModelProvider
 import android.app.DatePickerDialog
@@ -31,14 +27,6 @@ import androidx.recyclerview.widget.RecyclerView
 class MainActivity : AppCompatActivity() {
     private lateinit var database: EventDatabase
     private lateinit var uploadState: CloudUploadViewModel
-    private lateinit var connectivityManager: ConnectivityManager
-    private val networkCallback = object : ConnectivityManager.NetworkCallback() {
-        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-            if (capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) {
-                CloudSync.syncChanges(applicationContext)
-            }
-        }
-    }
     private val events = mutableListOf<Event>()
     private val createEvent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         if (result.resultCode == RESULT_OK) {
@@ -65,9 +53,7 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         database = EventDatabase(this)
-        connectivityManager = getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        connectivityManager.registerDefaultNetworkCallback(networkCallback)
-        findViewById<Button>(R.id.syncButton).setOnClickListener { confirmCloudUpload() }
+        findViewById<Button>(R.id.uploadButton).setOnClickListener { confirmCloudUpload() }
         observeUploadState()
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { view, insets ->
@@ -120,8 +106,6 @@ class MainActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         loadEvents()
-        // Retry pending offline changes when the user returns to the app.
-        CloudSync.syncChanges(applicationContext)
     }
 
     private fun confirmCloudUpload() {
@@ -147,8 +131,8 @@ class MainActivity : AppCompatActivity() {
         uploadState = ViewModelProvider(this)[CloudUploadViewModel::class.java]
 
         uploadState.uploading.observe(this) { uploading ->
-            findViewById<View>(R.id.syncLoading).visibility = if (uploading) View.VISIBLE else View.GONE
-            findViewById<Button>(R.id.syncButton).isEnabled = !uploading
+            findViewById<View>(R.id.uploadLoading).visibility = if (uploading) View.VISIBLE else View.GONE
+            findViewById<Button>(R.id.uploadButton).isEnabled = !uploading
         }
 
         uploadState.result.observe(this) { success ->
@@ -203,7 +187,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
-        connectivityManager.unregisterNetworkCallback(networkCallback)
         database.close()
         super.onDestroy()
     }

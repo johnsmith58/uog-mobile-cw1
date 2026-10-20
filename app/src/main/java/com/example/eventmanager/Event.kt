@@ -13,5 +13,8 @@ data class Event(
     val id: Long = 0,
     val description: String = "",
     val contactEmail: String = "",
-    val contactPhone: String = ""
+    val contactPhone: String = "",
+    val createdAt: String? = null,
+    val updatedAt: String? = null,
+    val deletedAt: String? = null
 )

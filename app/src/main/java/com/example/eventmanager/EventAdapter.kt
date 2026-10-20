@@ -40,7 +40,9 @@ class EventAdapter(
         holder.name.text = event.name
         holder.description.text = event.description
         holder.description.visibility = if (event.description.isEmpty()) View.GONE else View.VISIBLE
-        holder.sessions.text = context.getString(R.string.event_session_count, sessionCounts[event.id] ?: 0)
+        val sessionCount = sessionCounts[event.id] ?: 0
+        holder.sessions.text = sessionCount.toString()
+        holder.sessions.contentDescription = context.getString(R.string.event_session_count, sessionCount)
         holder.itemView.setOnClickListener { onOpen(event) }
         holder.itemView.contentDescription = context.getString(R.string.event_details) + ": " + event.name
         holder.date.text = event.date.format(DateTimeFormatter.ofPattern("EEE, MMM d, uuuu"))

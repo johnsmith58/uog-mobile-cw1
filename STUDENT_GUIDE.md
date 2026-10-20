@@ -37,7 +37,10 @@ Inflating means creating a view from an XML layout; Kotlin then fills it with va
 - Duplicate checking excludes the event's own ID when editing.
 - A new event/session has ID 0 in Kotlin; SQLite generates its saved ID.
 - Each session stores `event_id`, linking it to its parent event.
-- The foreign key uses `ON DELETE CASCADE`, so deleting an event deletes its sessions.
+- Deleting an event sets `deleted_at` on the event and its active sessions in one transaction.
+  Records remain in SQLite; lists, searches, counts, and duplicate checks exclude deleted rows.
+- Events and sessions have UTC `created_at`, `updated_at`, and nullable `deleted_at`.
+  Version 4 migrates existing records without data loss, using migration time for unknown timestamps.
 - SQL selection arguments (`?`) keep user input separate from SQL instructions.
 - A database transaction keeps the duplicate check and event save together.
 - Database upgrades add new tables/columns while preserving existing event records.
@@ -47,17 +50,16 @@ Inflating means creating a view from an XML layout; Kotlin then fills it with va
 Create an event, show a validation error, review its details, and confirm the save.
 Open the event, add two sessions, edit one, and search by name or description.
 Show the organiser/date event filters. Finally, delete the event and explain why its
-sessions are removed automatically.
+sessions are soft-deleted automatically.
 
-## Cloud upload and automatic synchronisation
+## Cloud upload
 
 - `CloudApi.kt` sends HTTP requests with JSON using `HttpURLConnection`.
 - `CloudSync.kt` builds an events-and-sessions JSON snapshot from SQLite and runs
   requests on one background worker. The UI stays responsive.
 - `MainActivity.kt` handles the cloud button and displays connection/result messages.
 - `CloudUploadViewModel.kt` holds the upload/loading state during screen rotation.
-  The XML `ProgressBar` shows while uploading; the Sync button is disabled until it finishes.
-- `EventDatabase.kt` asks for automatic sync after successful local saves/deletes.
+  The XML `ProgressBar` shows while uploading; the Upload button is disabled until it finishes.
 - `network_security_config.xml` allows HTTP only for the local development server.
 
 ### PHP server address
@@ -72,24 +74,22 @@ Keep the PHP/MySQL server running during the demonstration. The PHP scripts are 
 computer's LAN address) and update the network-security domain if using local HTTP.
 For an internet-hosted service, use its HTTPS URL; a localhost server is a local demo.
 
-### Explain the sync flow
+### Explain the upload flow
 
-1. The user taps the cloud icon and confirms uploading all events and sessions.
+1. The user taps Upload and confirms uploading all events and sessions.
    The supplied `upload.php` replaces the server data with the phone's snapshot.
-2. The app checks Android's validated internet connection and makes a read-only
-   request to `retrieve.php` to verify the PHP service is reachable.
+2. The app checks Android's validated internet connection.
 3. It sends `POST /upload.php` with `{ "events": [...] }`. Each event contains a
    `sessions` array. Dates use the database format `YYYY-MM-DD`.
-4. Only after a successful response, it remembers that JSON snapshot locally and
-   enables automatic sync. PHP preserves mobile IDs, so separate ID mapping is unnecessary.
-5. Later edits (including session changes) send `PUT /update.php?id=<mobile ID>`.
-   Deleted events send `DELETE /delete.php?id=<mobile ID>`.
-6. New events use bulk upload because this API does not have a single-event insert.
-7. Failed uploads never change local records or the last successful snapshot.
-   Pending changes retry on later edits, when connectivity returns while the app is
-   running, or when the main screen resumes. No background work is promised after
-   Android stops the app; reopening it retries pending work.
+4. The app displays the upload result. Failed uploads never change local records;
+   the user can tap Upload again to retry.
 
-This is one-way synchronisation from the phone to the server. It does not download
-remote edits or merge changes from several phones. The bulk endpoint is intended
-for this assignment's single-device database.
+The mobile app only uploads data. It does not call GET/retrieve endpoints, download
+server records, or automatically synchronise local changes. Later edits and deletes
+reach the server the next time the user uploads the complete snapshot.
+
+Upload snapshots include deleted records and all three timestamps. The separate PHP backend
+must store these fields and filter `deleted_at` to preserve the same deletion history on the server.
+
+Upload timestamps use UTC `YYYY-MM-DD HH:MM:SS` for MySQL DATETIME compatibility;
+SQLite retains ISO timestamps and nullable deletion markers.

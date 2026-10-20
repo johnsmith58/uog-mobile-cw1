@@ -23,7 +23,7 @@
             android:textSize="26sp"
             android:textStyle="bold" />
         <com.google.android.material.button.MaterialButton
-            android:id="@+id/syncButton"
+            android:id="@+id/uploadButton"
             style="@style/Widget.Material3.Button.OutlinedButton"
             android:layout_width="wrap_content"
             android:layout_height="48dp"
@@ -32,7 +32,7 @@
             android:paddingHorizontal="12dp"
             android:insetTop="4dp"
             android:insetBottom="4dp"
-            android:text="@string/sync_label"
+            android:text="@string/cloud_upload"
             android:textAllCaps="false"
             android:textSize="14sp"
             android:textColor="#334155"
@@ -50,7 +50,7 @@
 
     <!-- Standard Android spinner, shown only while an upload is running. -->
     <LinearLayout
-        android:id="@+id/syncLoading"
+        android:id="@+id/uploadLoading"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginHorizontal="20dp"

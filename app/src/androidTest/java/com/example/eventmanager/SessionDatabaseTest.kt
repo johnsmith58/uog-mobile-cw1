@@ -40,6 +40,47 @@ class SessionDatabaseTest {
         } finally { context.deleteDatabase(filename) }
     }
 
+    @Test fun migrateVersionThreePreservesEventsAndSessions() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val filename = "migration-v3-${System.nanoTime()}.db"
+        try {
+            EventDatabase(context, filename).use { db ->
+                db.save(Event("Legacy", LocalDate.of(2028, 5, 18), "Hall", "Union", "Social"))
+                db.saveSession(EventSession(eventId = db.getAll().single().id, name = "Legacy session", time = "12:00", type = "Networking"))
+            }
+            context.openOrCreateDatabase(filename, 0, null).use { db ->
+                // Rebuild the tables as the version 3 schema, retaining their records.
+                db.execSQL("PRAGMA foreign_keys = OFF")
+                for (table in listOf("events", "sessions")) {
+                    val columns = db.rawQuery("PRAGMA table_info($table)", null).use { c ->
+                        buildList {
+                            while (c.moveToNext()) {
+                                val column = c.getString(c.getColumnIndexOrThrow("name"))
+                                if (column !in listOf("created_at", "updated_at", "deleted_at")) add(column)
+                            }
+                        }.joinToString(",")
+                    }
+                    db.execSQL("CREATE TABLE legacy_$table AS SELECT $columns FROM $table")
+                    db.execSQL("DROP TABLE $table")
+                    db.execSQL("ALTER TABLE legacy_$table RENAME TO $table")
+                }
+                db.version = 3
+            }
+            EventDatabase(context, filename).use { db ->
+                val event = db.getAll().single()
+                val session = db.getSessions(event.id).single()
+                assertEquals("Legacy", event.name)
+                assertEquals("Legacy session", session.name)
+                assertFalse(event.createdAt.isNullOrEmpty())
+                assertEquals(event.createdAt, event.updatedAt)
+                assertEquals(event.createdAt, session.createdAt)
+                assertNull(event.deletedAt)
+                assertNull(session.deletedAt)
+                assertTrue(db.delete(event.id))
+            }
+        } finally { context.deleteDatabase(filename) }
+    }
+
     @Test fun migrateExistingEventsWithoutDataLoss() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val filename = "migration-${System.nanoTime()}.db"

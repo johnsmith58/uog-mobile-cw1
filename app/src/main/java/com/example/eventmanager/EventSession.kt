@@ -8,5 +8,8 @@ data class EventSession(
     val type: String,
     val speaker: String = "",
     val room: String = "",
-    val description: String = ""
+    val description: String = "",
+    val createdAt: String? = null,
+    val updatedAt: String? = null,
+    val deletedAt: String? = null
 )
