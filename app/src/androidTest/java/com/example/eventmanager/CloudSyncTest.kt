@@ -15,6 +15,22 @@ import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class CloudSyncTest {
+    @Test fun uploadResponseAcceptsJsonAfterPhpWarning() {
+        for (prefix in listOf("", "\uFEFF", "<br /><b>Warning</b>: headers already sent<br />\n")) {
+            assertTrue(CloudApi.parseUploadResponse(prefix + "{\"success\":true}").getBoolean("success"))
+        }
+        assertFalse(CloudApi.parseUploadResponse("{\"success\":false}").getBoolean("success"))
+    }
+
+    @Test fun uploadResponseRejectsMissingAcknowledgement() {
+        for (response in listOf("", "<br />PHP error", "{}", "{\"success\":true}garbage")) {
+            try {
+                CloudApi.parseUploadResponse(response)
+                fail("Invalid response must fail: $response")
+            } catch (_: IOException) { }
+        }
+    }
+
     @Test fun uploadUsesPostAndJson() {
         fakeServer(listOf(200)) { api, requests ->
             api.uploadAll(snapshot(event(2, "Original")))

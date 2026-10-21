@@ -120,6 +120,7 @@
     <string name="required_session_time">Please enter the session time</string>
     <string name="invalid_time">Enter a valid time in HH:MM format (00:00–23:59).</string>
     <string name="session_saved">Session saved successfully.</string>
+    <string name="session_updated">Session updated successfully.</string>
     <string name="delete_session">Delete session?</string>
     <string name="delete_event_sessions">Delete this event and all its sessions? This cannot be undone.</string>
     <string name="search_sessions">Search sessions by name or description</string>
@@ -147,7 +148,7 @@
     <string name="email_value">Email\n%1$s</string>
     <string name="phone_value">Phone\n%1$s</string>
     <!-- Android emulator address for the PHP server running on this computer. -->
-    <string name="cloud_api_base_url" translatable="false">http://192.168.100.100:8000</string>
+    <string name="cloud_api_base_url" translatable="false">http://10.0.2.2:8000</string>
     <string name="cloud_sync">Upload all events to cloud</string>
     <string name="cloud_sync_title">Upload all events?</string>
     <string name="cloud_sync_confirm">Upload all events and sessions from this phone? This replaces the server data.</string>
@@ -188,4 +189,13 @@
     <string name="photo_position">%1$d of %2$d</string>
     <string name="add_to_calendar">Add to calendar</string>
     <string name="calendar_unavailable">No calendar app is available. Install or enable a calendar app and try again.</string>
+    <string name="session_essentials">Session essentials</string>
+    <string name="session_essentials_help">The key information for this session.</string>
+    <string name="session_more_details_help">Optional information to help attendees.</string>
+    <string name="form_session_name">Session name *</string>
+    <string name="form_session_time">Time (HH:MM) *</string>
+    <string name="form_session_type">Type *</string>
+    <string name="review_session">Review session details</string>
+    <string name="review_session_details">Session name: %1$s\nTime: %2$s\nType: %3$s\n\nSpeaker: %4$s\nRoom: %5$s\nDescription: %6$s</string>
+    <string name="session_deleted">Session deleted successfully.</string>
 </resources>

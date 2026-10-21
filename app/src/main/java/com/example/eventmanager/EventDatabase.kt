@@ -123,7 +123,7 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
     fun getAll(includeDeleted: Boolean = false): List<Event> {
         val events = mutableListOf<Event>()
 
-        readableDatabase.rawQuery("SELECT * FROM events ${if (includeDeleted) "" else "WHERE deleted_at IS NULL"} ORDER BY id DESC", null).use { cursor ->
+        readableDatabase.rawQuery("SELECT * FROM events ${if (includeDeleted) "" else "WHERE deleted_at IS NULL"} ORDER BY julianday(created_at) DESC, id DESC", null).use { cursor ->
             while (cursor.moveToNext()) events.add(readEvent(cursor))
         }
         return events
@@ -164,7 +164,7 @@ class EventDatabase(private val context: Context, name: String = "events.db") :
         readableDatabase.rawQuery("""SELECT * FROM events WHERE deleted_at IS NULL AND
             (instr(lower(name), lower(?)) > 0 OR instr(lower(description), lower(?)) > 0)
             AND (? = '' OR date = ?) AND instr(lower(organiser), lower(?)) > 0
-            ORDER BY date, id""", arrayOf(query, query, date?.toString() ?: "", date?.toString() ?: "", organiser)).use {
+            ORDER BY julianday(created_at) DESC, id DESC""", arrayOf(query, query, date?.toString() ?: "", date?.toString() ?: "", organiser)).use {
             while (it.moveToNext()) result.add(readEvent(it))
         }
 

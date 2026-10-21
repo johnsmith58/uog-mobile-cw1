@@ -1,7 +1,8 @@
 package com.example.eventmanager
 
-import android.util.Log
+import org.json.JSONException
 import org.json.JSONObject
+import org.json.JSONTokener
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -28,16 +29,35 @@ class CloudApi(private val baseUrl: String) {
             connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
 
             val code = connection.responseCode
+
             if (code !in 200..299) throw IOException("Server returned HTTP $code")
 
             val response = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-            if (!JSONObject(response).optBoolean("success", false)) {
+            if (!parseUploadResponse(response).optBoolean("success", false)) {
                 throw IOException("The server did not accept the data")
             }
 
             return true
         } finally {
             connection.disconnect()
+        }
+    }
+
+    companion object {
+        internal fun parseUploadResponse(response: String): JSONObject {
+            val text = response.trim().removePrefix("\uFEFF")
+            // Some PHP hosts prepend HTML warnings to an otherwise valid JSON response.
+            // Require a complete trailing object with an explicit success field.
+            for (start in text.indices.filter { text[it] == '{' }) {
+                try {
+                    val tokens = JSONTokener(text.substring(start))
+                    val result = tokens.nextValue() as? JSONObject ?: continue
+                    if (tokens.nextClean() == '\u0000' && result.has("success")) return result
+                } catch (_: JSONException) {
+                    // Keep looking for the response object after diagnostic output.
+                }
+            }
+            throw IOException("The server returned an invalid upload response")
         }
     }
 }

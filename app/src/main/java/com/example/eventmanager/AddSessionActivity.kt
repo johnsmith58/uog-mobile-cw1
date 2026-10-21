@@ -10,6 +10,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AlertDialog
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import java.util.Locale
@@ -144,10 +145,24 @@ class AddSessionActivity : AppCompatActivity() {
             room = roomInput.text.toString().trim(),
             description = descriptionInput.text.toString().trim()
         )
+        fun optional(value: String) = value.ifEmpty { getString(R.string.not_provided) }
+        AlertDialog.Builder(this)
+            .setTitle(R.string.review_session)
+            .setMessage(getString(R.string.review_session_details,
+                session.name, session.time, session.type,
+                optional(session.speaker), optional(session.room), optional(session.description)))
+            .setNegativeButton(R.string.edit, null)
+            .setPositiveButton(R.string.confirm_save) { _, _ -> persistSession(session) }
+            .show()
+    }
+
+    private fun persistSession(session: EventSession) {
         try {
+            // Only confirmation writes to SQLite; Edit keeps all entered values.
             // ID 0 inserts a session; an existing ID updates the same session.
             if (database.saveSession(session)) {
-                Toast.makeText(this, R.string.session_saved, Toast.LENGTH_SHORT).show()
+                val message = if (sessionId == 0L) R.string.session_saved else R.string.session_updated
+                Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
                 finish()
             } else {
                 showDatabaseError()

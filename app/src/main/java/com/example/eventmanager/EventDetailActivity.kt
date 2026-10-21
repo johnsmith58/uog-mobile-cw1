@@ -205,7 +205,10 @@ class EventDetailActivity : AppCompatActivity() {
             .setNegativeButton(android.R.string.cancel, null)
             .setPositiveButton(R.string.delete) { _, _ ->
                 try {
-                    if (database.deleteSession(session.id, eventId)) loadSessions() else showDatabaseError()
+                    if (database.deleteSession(session.id, eventId)) {
+                        loadSessions()
+                        Toast.makeText(this, R.string.session_deleted, Toast.LENGTH_SHORT).show()
+                    } else showDatabaseError()
                 } catch (error: SQLiteException) {
                     showDatabaseError()
                 }
@@ -234,7 +237,10 @@ class EventDetailActivity : AppCompatActivity() {
             .setPositiveButton(R.string.delete) { _, _ ->
                 try {
                     // The database soft-deletes the event and its sessions together.
-                    if (database.delete(eventId)) finish() else showDatabaseError()
+                    if (database.delete(eventId)) {
+                        setResult(RESULT_OK, Intent().putExtra("event_deleted", true))
+                        finish()
+                    } else showDatabaseError()
                 } catch (error: SQLiteException) {
                     showDatabaseError()
                 }

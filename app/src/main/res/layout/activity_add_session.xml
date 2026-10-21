@@ -24,43 +24,40 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"
             android:padding="20dp">
+            <TextView style="@style/FormSectionTitle" android:text="@string/session_essentials" />
+            <TextView style="@style/EventDetail" android:text="@string/session_essentials_help" android:layout_marginBottom="16dp" />
+            <LinearLayout style="@style/FormCard">
             <TextView
-                android:id="@+id/sessionIdText"
-                android:text="@string/generated_session_id"
-                style="@style/EventDetail" />
-            <TextView
-                android:text="@string/session_form_intro"
-                style="@style/EventDetail"/>
-            <TextView
-                android:text="@string/session_name"
-                style="@style/FieldLabel"
+                android:text="@string/form_session_name"
+                style="@style/FormLabel"
+                android:layout_marginTop="0dp"
                 android:labelFor="@id/sessionNameInput" />
             <EditText
                 android:id="@+id/sessionNameInput"
-                style="@style/EventInput"
+                style="@style/FormInput"
                 android:hint="@string/session_name"
                 android:inputType="textCapSentences" />
             <TextView
-                android:text="@string/session_time"
-                style="@style/FieldLabel"
+                android:text="@string/form_session_time"
+                style="@style/FormLabel"
                 android:labelFor="@id/sessionTimeInput" />
             <EditText
                 android:id="@+id/sessionTimeInput"
-                style="@style/EventInput"
+                style="@style/FormInput"
                 android:hint="@string/session_time"
                 android:inputType="time"
                 android:focusable="false"
                 android:clickable="true"
-                android:drawableEnd="@drawable/ic_time"
+                android:drawableStart="@drawable/ic_time"
                 android:drawablePadding="10dp" />
             <TextView
-                android:text="@string/session_type"
-                style="@style/FieldLabel"
+                android:text="@string/form_session_type"
+                style="@style/FormLabel"
                 android:labelFor="@id/sessionTypeSpinner" />
             <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
-                android:layout_marginTop="10dp"
+                android:layout_height="52dp"
+                android:layout_marginTop="8dp"
                 android:background="@drawable/input_background">
                 <Spinner
                     android:id="@+id/sessionTypeSpinner"
@@ -71,36 +68,50 @@
                     android:spinnerMode="dropdown" />
             </FrameLayout>
             <TextView
+                android:id="@+id/sessionIdText"
+                android:text="@string/generated_session_id"
+                style="@style/EventDetail"
+                android:layout_marginTop="12dp"
+                android:textSize="12sp" />
+            </LinearLayout>
+            <TextView style="@style/FormSectionTitle" android:text="@string/more_details" android:layout_marginTop="24dp" />
+            <TextView style="@style/EventDetail" android:text="@string/session_more_details_help" android:layout_marginBottom="16dp" />
+            <LinearLayout style="@style/FormCard">
+            <TextView
                 android:text="@string/session_speaker"
-                style="@style/FieldLabel"
+                style="@style/FormLabel"
+                android:layout_marginTop="0dp"
                 android:labelFor="@id/sessionSpeakerInput" />
             <EditText
                 android:id="@+id/sessionSpeakerInput"
-                style="@style/EventInput"
+                style="@style/FormInput"
                 android:hint="@string/session_speaker"
+                android:drawableStart="@drawable/ic_person" android:drawablePadding="10dp"
                 android:inputType="textCapSentences" />
             <TextView
                 android:text="@string/session_room"
-                style="@style/FieldLabel"
+                style="@style/FormLabel"
                 android:labelFor="@id/sessionRoomInput" />
             <EditText
                 android:id="@+id/sessionRoomInput"
-                style="@style/EventInput"
+                style="@style/FormInput"
                 android:hint="@string/session_room"
+                android:drawableStart="@drawable/ic_location" android:drawablePadding="10dp"
                 android:inputType="textCapSentences" />
             <TextView
                 android:text="@string/session_description"
-                style="@style/FieldLabel"
+                style="@style/FormLabel"
                 android:labelFor="@id/sessionDescriptionInput" />
             <EditText
                 android:id="@+id/sessionDescriptionInput"
-                style="@style/EventInput"
+                style="@style/FormInput"
                 android:hint="@string/session_description"
                 android:inputType="textMultiLine|textCapSentences"
                 android:layout_height="112dp"
                 android:singleLine="false"
                 android:gravity="top|start"
                 android:paddingTop="10dp" />
+            </LinearLayout>
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveSessionButton"
                 android:layout_width="match_parent"

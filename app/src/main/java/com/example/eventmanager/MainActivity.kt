@@ -43,9 +43,15 @@ class MainActivity : AppCompatActivity() {
             if (position >= 0) findViewById<RecyclerView>(R.id.eventList).scrollToPosition(position)
         }
     }
+    private val openEvent = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == RESULT_OK && result.data?.getBooleanExtra("event_deleted", false) == true) {
+            loadEvents()
+            Toast.makeText(this, R.string.event_deleted, Toast.LENGTH_SHORT).show()
+        }
+    }
     private val sessionCounts = mutableMapOf<Long, Int>()
     private val adapter = EventAdapter(events, onOpen = { event ->
-        startActivity(Intent(this, EventDetailActivity::class.java).putExtra("event_id", event.id))
+        openEvent.launch(Intent(this, EventDetailActivity::class.java).putExtra("event_id", event.id))
     }, sessionCounts = sessionCounts)
 
     override fun onCreate(savedInstanceState: Bundle?) {
